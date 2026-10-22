@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Grading Schemes - EduPredict{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a href="{% url 'schools:dashboard_dispatch' %}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                    &larr; Back to Dashboard
+                </a>
+                <span class="text-xs text-slate-400">&bull;</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Phase 4: Grading Architecture
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Grading Schemes & Assessment Policies</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Configure versioned school-specific grading components, CA allocations (20% or 30%), explicit rounding rules, and grade cutoffs.
+            </p>
+        </div>
+    </div>
+
+    <!-- Main Grid: Create Scheme Form & Schemes List -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Create Scheme Form -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-bold text-slate-900 mb-2">Create Grading Scheme</h2>
+            <p class="text-xs text-slate-500 mb-4">
+                Define a grading policy for your school. Once configured, you can add components and grade bands.
+            </p>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Scheme Name *</label>
+                    {{ form.name }}
+                    {% if form.name.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Rounding Rule *</label>
+                    {{ form.rounding_rule }}
+                    {% if form.rounding_rule.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.rounding_rule.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Decimal Places (Precision) *</label>
+                    {{ form.decimal_places }}
+                    {% if form.decimal_places.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.decimal_places.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="pt-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        {{ form.attendance_enabled }}
+                        <span class="text-xs font-medium text-slate-700">Enable Attendance Grading</span>
+                    </label>
+                    <p class="text-[11px] text-slate-400 mt-1 ml-6">
+                        Can be dynamically toggled with proportional weight redistribution without losing attendance records.
+                    </p>
+                </div>
+
+                <div>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        {{ form.is_active }}
+                        <span class="text-xs font-medium text-slate-700">Mark as Active Scheme</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                    Create Scheme &rarr;
+                </button>
+            </form>
+        </div>
+
+        <!-- Schemes Roster -->
+        <div class="lg:col-span-2 space-y-4">
+            <h2 class="text-base font-bold text-slate-900">Configured Schemes ({{ schemes.count }})</h2>
+
+            {% if schemes %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for scheme in schemes %}
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between hover:border-indigo-300 transition">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold font-mono bg-slate-100 text-slate-700">
+                                        Version {{ scheme.version }}
+                                    </span>
+                                    {% if scheme.is_active %}
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            Active
+                                        </span>
+                                    {% else %}
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
+                                            Archived Version
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <h3 class="text-base font-bold text-slate-900">{{ scheme.name }}</h3>
+                                
+                                <dl class="mt-3 space-y-1.5 text-xs text-slate-600">
+                                    <div class="flex justify-between">
+                                        <dt class="text-slate-400">Rounding:</dt>
+                                        <dd class="font-medium text-slate-800">{{ scheme.get_rounding_rule_display|slice:":22" }}...</dd>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <dt class="text-slate-400">Precision:</dt>
+                                        <dd class="font-medium text-slate-800">{{ scheme.decimal_places }} decimals</dd>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <dt class="text-slate-400">Attendance:</dt>
+                                        <dd class="font-medium {% if scheme.attendance_enabled %}text-emerald-600{% else %}text-slate-500{% endif %}">
+                                            {% if scheme.attendance_enabled %}Enabled{% else %}Disabled{% endif %}
+                                        </dd>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <dt class="text-slate-400">Components:</dt>
+                                        <dd class="font-medium text-indigo-600">{{ scheme.components.count }} defined</dd>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <dt class="text-slate-400">Grade Bands:</dt>
+                                        <dd class="font-medium text-slate-800">{{ scheme.grade_bands.count }} cutoffs</dd>
+                                    </div>
+                                </dl>
+                            </div>
+
+                            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                                <a href="{% url 'grading:scheme_detail' scheme.pk %}" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-700">
+                                    Manage Scheme Policy &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="p-8 text-center bg-white rounded-2xl border border-dashed border-slate-200">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800">No Grading Schemes Defined</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                        Create your first grading scheme above to establish assessment weights, Continuous Assessment (CA) rules, and grade letters.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

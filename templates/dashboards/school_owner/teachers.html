@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Teachers - {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a href="{% url 'schools:owner_dashboard' %}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                    &larr; Back to Owner Dashboard
+                </a>
+                <span class="text-slate-300">&bull;</span>
+                <span class="text-xs text-slate-500">{{ school.name }}</span>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Manage School Teachers</h1>
+            <p class="text-xs text-slate-500 mt-1">Onboard and view teaching staff authorized strictly for {{ school.name }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Onboarding Form (Left/Top) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">
+                    +
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">Onboard New Teacher</h2>
+                    <p class="text-[11px] text-slate-500">Creates user and school-bound profile</p>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'schools:owner_teachers' %}" class="space-y-3.5" novalidate>
+                {% csrf_token %}
+
+                <div>
+                    <label for="{{ form.first_name.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        First Name <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}
+                        <p class="mt-1 text-xs text-rose-600">{{ form.first_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.last_name.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Last Name <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}
+                        <p class="mt-1 text-xs text-rose-600">{{ form.last_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.email.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Email Address <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <p class="mt-1 text-xs text-rose-600">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.staff_id.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Staff ID Number <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.staff_id }}
+                    {% if form.staff_id.errors %}
+                        <p class="mt-1 text-xs text-rose-600">{{ form.staff_id.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.qualification.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Highest Qualification
+                    </label>
+                    {{ form.qualification }}
+                </div>
+
+                <div>
+                    <label for="{{ form.password.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                        Temporary Password <span class="text-rose-500">*</span>
+                    </label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <p class="mt-1 text-xs text-rose-600">{{ form.password.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="w-full mt-2 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                    Register Teacher
+                </button>
+            </form>
+        </div>
+
+        <!-- Teachers Table (Right/Bottom) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">Registered Teachers Roster</h2>
+                    <p class="text-[11px] text-slate-500">Staff members associated strictly with {{ school.name }}</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                    {{ teachers.count }} registered
+                </span>
+            </div>
+
+            {% if teachers %}
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 border-b border-slate-200/80 text-slate-500 uppercase tracking-wider">
+                            <tr>
+                                <th class="px-4 py-3 font-semibold">Staff ID</th>
+                                <th class="px-4 py-3 font-semibold">Full Name</th>
+                                <th class="px-4 py-3 font-semibold">Email</th>
+                                <th class="px-4 py-3 font-semibold">Qualification</th>
+                                <th class="px-4 py-3 font-semibold">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for teacher in teachers %}
+                                <tr class="hover:bg-slate-50/70 transition">
+                                    <td class="px-4 py-3 font-mono font-bold text-indigo-700">{{ teacher.staff_id }}</td>
+                                    <td class="px-4 py-3 font-semibold text-slate-900">{{ teacher.user.get_full_name }}</td>
+                                    <td class="px-4 py-3 text-slate-500">{{ teacher.user.email }}</td>
+                                    <td class="px-4 py-3 text-slate-600">{{ teacher.qualification|default:"-" }}</td>
+                                    <td class="px-4 py-3">
+                                        {% if teacher.user.is_active %}
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Active
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                                                Inactive
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-12 text-center my-auto">
+                    <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900">No Teachers Registered Yet</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                        Use the onboarding form on the left to add your first teacher to {{ school.name }}.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

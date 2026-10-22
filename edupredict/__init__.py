@@ -1,0 +1,3 @@
+"""
+EduPredict Django Application Package
+"""

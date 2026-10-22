@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Class Levels & Groups - {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a href="{% url 'schools:owner_dashboard' %}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                    &larr; Back to Owner Dashboard
+                </a>
+                <span class="text-slate-300">&bull;</span>
+                <span class="text-xs text-slate-500">{{ school.name }}</span>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Class Levels & Groups</h1>
+            <p class="text-xs text-slate-500 mt-1">Configure primary or secondary grades and custom stream arms (e.g. Primary 1A, JSS 1 Gold)</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'academics:subjects' %}" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                Subjects & Class Subjects &rarr;
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Forms Column (Left) -->
+        <div class="space-y-6">
+
+            <!-- 1. Add Class Level -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                        1
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Add Class Level</h2>
+                        <p class="text-[11px] text-slate-500">e.g. Primary 1, JSS 1, Grade 7</p>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'academics:classes' %}" class="space-y-3.5" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_level">
+
+                    <div>
+                        <label for="{{ level_form.name.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Class Level Name <span class="text-rose-500">*</span>
+                        </label>
+                        {{ level_form.name }}
+                        {% if level_form.name.errors %}
+                            <p class="mt-1 text-xs text-rose-600">{{ level_form.name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ level_form.order_rank.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Hierarchy Order Rank <span class="text-rose-500">*</span>
+                        </label>
+                        {{ level_form.order_rank }}
+                        <p class="mt-1 text-[11px] text-slate-400">Order from lowest (1) to highest stage</p>
+                    </div>
+
+                    <button type="submit" class="w-full mt-2 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                        Save Class Level
+                    </button>
+                </form>
+            </div>
+
+            <!-- 2. Add Class Group / Stream -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-sm">
+                        2
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Add Stream / Arm</h2>
+                        <p class="text-[11px] text-slate-500">e.g. Gold, Blue, Stream A</p>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'academics:classes' %}" class="space-y-3.5" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_group">
+
+                    <div>
+                        <label for="{{ group_form.class_level.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Class Level <span class="text-rose-500">*</span>
+                        </label>
+                        {{ group_form.class_level }}
+                        {% if group_form.class_level.errors %}
+                            <p class="mt-1 text-xs text-rose-600">{{ group_form.class_level.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ group_form.name.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Stream / Arm Name <span class="text-rose-500">*</span>
+                        </label>
+                        {{ group_form.name }}
+                        {% if group_form.name.errors %}
+                            <p class="mt-1 text-xs text-rose-600">{{ group_form.name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="w-full mt-2 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-sm transition">
+                        Add Stream Arm
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- Class Structure Roster (Right) -->
+        <div class="lg:col-span-2 space-y-4">
+            
+            {% if class_levels %}
+                {% for level in class_levels %}
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center">
+                                    #{{ level.order_rank }}
+                                </span>
+                                <h3 class="text-sm font-bold text-slate-900">{{ level.name }}</h3>
+                            </div>
+                            <span class="text-xs text-slate-500">
+                                {{ level.groups.count }} stream(s)
+                            </span>
+                        </div>
+
+                        <div class="mt-4">
+                            {% if level.groups.all %}
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {% for group in level.groups.all %}
+                                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+                                            <div>
+                                                <span class="font-bold text-slate-900 text-xs">{{ group.get_full_name }}</span>
+                                                <span class="block text-[10px] text-slate-400">Stream: {{ group.name }}</span>
+                                            </div>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Active
+                                            </span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-xs text-slate-400 italic py-1">
+                                    No streams added yet under {{ level.name }}. Use Form 2 to add streams (e.g. A, B, Gold).
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900">No Class Levels Configured Yet</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                        Add your primary or secondary grades (e.g. Primary 1, JSS 1) using the form on the left.
+                    </p>
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

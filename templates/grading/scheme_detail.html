@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ scheme.name }} (v{{ scheme.version }}) - EduPredict{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a href="{% url 'grading:schemes' %}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                    &larr; All Schemes
+                </a>
+                <span class="text-xs text-slate-400">&bull;</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Version {{ scheme.version }}
+                </span>
+                {% if scheme.is_active %}
+                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Active Policy
+                    </span>
+                {% endif %}
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">{{ scheme.name }}</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Rounding: <span class="font-semibold text-slate-700">{{ scheme.get_rounding_rule_display }}</span> &bull; 
+                Precision: <span class="font-semibold text-slate-700">{{ scheme.decimal_places }} decimals</span> &bull;
+                Attendance: <span class="font-semibold {% if scheme.attendance_enabled %}text-emerald-600{% else %}text-slate-600{% endif %}">{% if scheme.attendance_enabled %}Active{% else %}Disabled{% endif %}</span>
+            </p>
+        </div>
+
+        <!-- Scheme Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- Toggle Attendance -->
+            <form method="post" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_attendance">
+                {% if scheme.attendance_enabled %}
+                    <input type="hidden" name="enable_attendance" value="false">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition" onclick="return confirm('Disable attendance grading? The attendance weight will be proportionally redistributed across CA and Exam components so total remains 100.00%. Attendance records are preserved.');">
+                        Disable Attendance (Redistribute)
+                    </button>
+                {% else %}
+                    <input type="hidden" name="enable_attendance" value="true">
+                    <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+                        Restore Attendance Weights
+                    </button>
+                {% endif %}
+            </form>
+
+            <!-- Clone New Version -->
+            <form method="post" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="clone_new_version">
+                <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition" onclick="return confirm('Create a new version (v{{ scheme.version|add:1 }})? This locks the current version for historical audit and creates an editable copy.');">
+                    + Increment New Version
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Health Banners: Weights & CA Status -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 100% Weight Status -->
+        <div class="p-4 rounded-2xl border {% if is_valid_weights %}bg-emerald-50/70 border-emerald-200 text-emerald-900{% else %}bg-rose-50/70 border-rose-200 text-rose-900{% endif %}">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider">Active Weights Total</span>
+                <span class="text-lg font-black font-mono">{{ total_weight }}%</span>
+            </div>
+            <p class="text-xs mt-1 {% if is_valid_weights %}text-emerald-700{% else %}text-rose-700{% endif %}">
+                {{ weight_msg }}
+            </p>
+        </div>
+
+        <!-- CA Allocation Status -->
+        <div class="p-4 rounded-2xl border {% if is_valid_ca %}bg-indigo-50/70 border-indigo-200 text-indigo-900{% else %}bg-amber-50/70 border-amber-200 text-amber-900{% endif %}">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider">Continuous Assessment (CA) Total</span>
+                <span class="text-lg font-black font-mono">{{ ca_total }}%</span>
+            </div>
+            <p class="text-xs mt-1 {% if is_valid_ca %}text-indigo-700{% else %}text-amber-700{% endif %}">
+                {{ ca_msg }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Section: Components and Grade Bands -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Grading Components Column -->
+        <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold text-slate-900">Assessment Components</h2>
+                    <span class="text-xs text-slate-500 font-mono">{{ components.count }} total</span>
+                </div>
+
+                {% if components %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400 uppercase tracking-wider">
+                                    <th class="py-2">Component</th>
+                                    <th class="py-2">Type</th>
+                                    <th class="py-2 text-right">Weight</th>
+                                    <th class="py-2 text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                {% for comp in components %}
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="py-3 font-semibold text-slate-900">
+                                            {{ comp.name }}
+                                            {% if comp.stored_original_weight %}
+                                                <span class="block text-[10px] text-slate-400">Orig: {{ comp.stored_original_weight }}%</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3">
+                                            <span class="px-2 py-0.5 rounded-md font-mono text-[10px] 
+                                                {% if comp.component_type == 'CA' %}bg-blue-50 text-blue-700
+                                                {% elif comp.component_type == 'EXAM' %}bg-purple-50 text-purple-700
+                                                {% else %}bg-emerald-50 text-emerald-700{% endif %}">
+                                                {{ comp.get_component_type_display }}
+                                            </span>
+                                        </td>
+                                        <td class="py-3 text-right font-mono font-bold text-slate-800">
+                                            {{ comp.weight_percentage }}%
+                                        </td>
+                                        <td class="py-3 text-right">
+                                            {% if comp.is_active %}
+                                                <span class="text-emerald-600 font-semibold text-[11px]">&bull; Active</span>
+                                            {% else %}
+                                                <span class="text-slate-400 text-[11px]">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-xs text-slate-400 py-4 text-center">No assessment components added yet.</p>
+                {% endif %}
+
+                <!-- Add Component Form -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Add Component</h3>
+                    <form method="post" class="space-y-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_component">
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Name *</label>
+                                {{ component_form.name }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Type *</label>
+                                {{ component_form.component_type }}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Weight Percentage (%) *</label>
+                                {{ component_form.weight_percentage }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Display Order</label>
+                                {{ component_form.order }}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition">
+                            + Add Component
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Bands Column -->
+        <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-base font-bold text-slate-900">Grade Cutoffs & Bands</h2>
+                    <span class="text-xs text-slate-500 font-mono">{{ grade_bands.count }} bands</span>
+                </div>
+
+                {% if grade_bands %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-400 uppercase tracking-wider">
+                                    <th class="py-2">Grade</th>
+                                    <th class="py-2">Range (%)</th>
+                                    <th class="py-2 text-right">Points</th>
+                                    <th class="py-2 text-right">Remark</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                {% for band in grade_bands %}
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="py-3 font-mono font-black text-indigo-700 text-sm">
+                                            {{ band.grade_letter }}
+                                        </td>
+                                        <td class="py-3 font-mono text-slate-700">
+                                            {{ band.min_score }}% &ndash; {{ band.max_score }}%
+                                        </td>
+                                        <td class="py-3 text-right font-mono text-slate-800">
+                                            {{ band.grade_point }}
+                                        </td>
+                                        <td class="py-3 text-right font-medium text-slate-600">
+                                            {{ band.remark }}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-xs text-slate-400 py-4 text-center">No grade bands configured yet (e.g. A1, B2, C4, F9).</p>
+                {% endif %}
+
+                <!-- Add Grade Band Form -->
+                <div class="mt-6 pt-5 border-t border-slate-100">
+                    <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Add Grade Band</h3>
+                    <form method="post" class="space-y-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_grade_band">
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Grade Letter *</label>
+                                {{ grade_band_form.grade_letter }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Min Score (%) *</label>
+                                {{ grade_band_form.min_score }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Max Score (%) *</label>
+                                {{ grade_band_form.max_score }}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Grade Point</label>
+                                {{ grade_band_form.grade_point }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Remark *</label>
+                                {{ grade_band_form.remark }}
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition">
+                            + Add Grade Band
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

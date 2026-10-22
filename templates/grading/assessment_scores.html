@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Enter Scores - {{ assessment.title }} - EduPredict{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a href="{% url 'grading:assessments' %}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                    &larr; Back to Assessments
+                </a>
+                <span class="text-xs text-slate-400">&bull;</span>
+                <span class="px-2 py-0.5 rounded text-xs font-mono font-medium bg-slate-100 text-slate-700">
+                    Max Marks: {{ max_marks }}
+                </span>
+                <span class="px-2 py-0.5 rounded text-xs font-mono font-medium bg-indigo-50 text-indigo-700">
+                    Weight: {{ assessment.component.weight_percentage }}%
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">{{ assessment.title }}</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                <span class="font-semibold text-indigo-700">{{ assessment.class_subject.subject.name }}</span> &bull; 
+                {{ assessment.class_subject.class_group.get_full_name }} &bull; 
+                {{ assessment.session.name }} ({{ assessment.term.name }})
+            </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <a href="{% url 'grading:subject_results' assessment.class_subject.pk %}?session={{ assessment.session.pk }}&term={{ assessment.term.pk }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                View Full Result Sheet &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- Scores Entry Form -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 bg-slate-50/60 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-sm font-bold text-slate-900">Student Score Sheet</h2>
+                <p class="text-xs text-slate-500">
+                    Enter raw scores (0 to {{ max_marks }}). The system automatically normalizes to percentages and calculates weighted contributions.
+                </p>
+            </div>
+            <div class="text-xs font-mono text-slate-500">
+                Enrolled Students: <span class="font-bold text-slate-800">{{ student_rows|length }}</span>
+            </div>
+        </div>
+
+        {% if student_rows %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider">
+                            <tr>
+                                <th class="p-3.5">Admission No</th>
+                                <th class="p-3.5">Student Name</th>
+                                <th class="p-3.5 w-36">Raw Score (/{{ max_marks }})</th>
+                                <th class="p-3.5 text-center">Absent</th>
+                                <th class="p-3.5 text-right">Normalized %</th>
+                                <th class="p-3.5 text-right">Weighted Contrib</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for row in student_rows %}
+                                <tr class="hover:bg-slate-50/80 transition">
+                                    <td class="p-3.5 font-mono text-slate-600 font-semibold">
+                                        {{ row.student.admission_number }}
+                                    </td>
+                                    <td class="p-3.5 font-semibold text-slate-900">
+                                        {{ row.student.user.get_full_name }}
+                                    </td>
+                                    <td class="p-3.5">
+                                        <input 
+                                            type="number" 
+                                            name="raw_mark_{{ row.student.id }}" 
+                                            step="0.1" 
+                                            min="0" 
+                                            max="{{ max_marks }}"
+                                            value="{% if row.raw_mark is not None %}{{ row.raw_mark }}{% endif %}" 
+                                            placeholder="0 - {{ max_marks }}"
+                                            class="w-28 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono font-bold text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                                        >
+                                    </td>
+                                    <td class="p-3.5 text-center">
+                                        <input 
+                                            type="checkbox" 
+                                            name="absent_{{ row.student.id }}"
+                                            {% if row.is_absent %}checked{% endif %}
+                                            class="h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
+                                            title="Mark Absent"
+                                        >
+                                    </td>
+                                    <td class="p-3.5 text-right font-mono font-semibold {% if row.is_absent %}text-slate-400{% else %}text-slate-800{% endif %}">
+                                        {% if row.is_absent %}
+                                            <span class="text-rose-500 font-bold text-[11px]">ABSENT</span>
+                                        {% elif row.raw_mark is not None %}
+                                            {{ row.norm_pct }}%
+                                        {% else %}
+                                            <span class="text-slate-300">&ndash;</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="p-3.5 text-right font-mono font-bold text-indigo-700">
+                                        {% if row.is_absent %}
+                                            0.00%
+                                        {% elif row.raw_mark is not None %}
+                                            {{ row.weight_contrib }}%
+                                        {% else %}
+                                            <span class="text-slate-300">&ndash;</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                    <p class="text-xs text-slate-500">
+                        Scores are strictly saved to this school's database partition.
+                    </p>
+                    <button type="submit" class="inline-flex items-center justify-center px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                        Save Assessment Scores
+                    </button>
+                </div>
+            </form>
+        {% else %}
+            <div class="p-8 text-center text-xs text-slate-500">
+                No active student enrollments found for this class group and session. 
+                <a href="{% url 'academics:enrollments' %}" class="text-indigo-600 font-bold hover:underline">
+                    Enroll students first &rarr;
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

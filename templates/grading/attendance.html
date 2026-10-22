@@ -1,0 +1,499 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Register - {{ selected_group.get_full_name|default:"Class Attendance" }} - EduPredict{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Top Breadcrumbs & Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                <a href="{% url 'schools:dashboard_dispatch' %}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                    &larr; Back to Dashboard
+                </a>
+                <span class="text-xs text-slate-400">&bull;</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Phase 5: Student Attendance
+                </span>
+                {% if attendance_enabled %}
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        Grading Weight: {{ attendance_weight }}%
+                    </span>
+                {% else %}
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                        Grading Inactive (Records Retained)
+                    </span>
+                {% endif %}
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                Student Attendance Register
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                {% if is_owner %}
+                    School-wide attendance management. View and record attendance across all academic classes.
+                {% else %}
+                    Teacher attendance register. Record and monitor meeting participation for your assigned class groups.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="document.getElementById('single-entry-modal').classList.toggle('hidden')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Individual Log
+            </button>
+            {% if is_owner %}
+                <a href="{% url 'grading:schemes' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                    Configure Grading Scheme &rarr;
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filter & Scope Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <form method="get" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Academic Session</label>
+                <select name="session" onchange="this.form.submit()" class="w-full text-xs rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 p-2.5 bg-slate-50 font-medium">
+                    {% for s in sessions %}
+                        <option value="{{ s.id }}" {% if selected_session.id == s.id %}selected{% endif %}>
+                            {{ s.name }} {% if s.is_current %}(Current){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Academic Term</label>
+                <select name="term" onchange="this.form.submit()" class="w-full text-xs rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 p-2.5 bg-slate-50 font-medium">
+                    {% for t in terms %}
+                        <option value="{{ t.id }}" {% if selected_term.id == t.id %}selected{% endif %}>
+                            {{ t.name }} {% if t.is_current %}(Current){% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    {% if is_owner %}Class Group{% else %}My Assigned Class{% endif %}
+                </label>
+                <select name="class_group" onchange="this.form.submit()" class="w-full text-xs rounded-xl border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 p-2.5 bg-slate-50 font-medium">
+                    {% if authorized_groups %}
+                        {% for g in authorized_groups %}
+                            <option value="{{ g.id }}" {% if selected_group.id == g.id %}selected{% endif %}>
+                                {{ g.get_full_name }}
+                            </option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="">No Assigned Classes</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <div>
+                <button type="submit" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm">
+                    Load Register Sheet
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if not authorized_groups %}
+        <!-- Teacher Boundary Alert: No Assigned Classes -->
+        <div class="p-8 text-center bg-white rounded-2xl border border-dashed border-amber-200">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">No Assigned Class Groups</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                Under EduPredict teacher boundaries, you can only record attendance for classes where you hold an active teacher assignment. Please contact the School Owner to assign class subjects to your profile.
+            </p>
+        </div>
+    {% elif not selected_group %}
+        <div class="p-8 text-center bg-white rounded-2xl border border-dashed border-slate-200">
+            <h3 class="text-base font-bold text-slate-900">Please Select a Class Group</h3>
+            <p class="text-xs text-slate-500 mt-1">Select an active academic class above to open the attendance register sheet.</p>
+        </div>
+    {% else %}
+
+        <!-- Analytics KPI Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Class Enrolled</span>
+                <span class="text-2xl font-black text-slate-900 mt-1 block">{{ total_enrolled }}</span>
+                <span class="text-[10px] text-slate-500">active students</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Logs Recorded</span>
+                <span class="text-2xl font-black text-indigo-600 mt-1 block">{{ recorded_count }}/{{ total_enrolled }}</span>
+                <span class="text-[10px] text-slate-500">completed</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Class Average</span>
+                <span class="text-2xl font-black {% if class_avg_percentage >= 80 %}text-emerald-600{% elif class_avg_percentage >= 75 %}text-amber-600{% elif class_avg_percentage %}text-rose-600{% else %}text-slate-400{% endif %} mt-1 block">
+                    {% if class_avg_percentage %}{{ class_avg_percentage }}%{% else %}N/A{% endif %}
+                </span>
+                <span class="text-[10px] text-slate-500">attendance rate</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">At-Risk (<75%)</span>
+                <span class="text-2xl font-black {% if at_risk_count > 0 %}text-rose-600{% else %}text-slate-900{% endif %} mt-1 block">{{ at_risk_count }}</span>
+                <span class="text-[10px] text-rose-500 font-medium">requires intervention</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Perfect 100%</span>
+                <span class="text-2xl font-black text-emerald-600 mt-1 block">{{ perfect_count }}</span>
+                <span class="text-[10px] text-emerald-600 font-medium">full attendance</span>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Finalized & Locked</span>
+                <span class="text-2xl font-black text-slate-700 mt-1 block">{{ locked_count }}</span>
+                <span class="text-[10px] text-slate-500">immutable records</span>
+            </div>
+        </div>
+
+        {% if locked_count > 0 %}
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+                <div class="w-5 h-5 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
+                    !
+                </div>
+                <div>
+                    <h4 class="text-xs font-bold text-amber-900">Finalized Academic Results Detected</h4>
+                    <p class="text-xs text-amber-700 mt-0.5">
+                        {{ locked_count }} student(s) in this class have already had their term subject results finalized and approved. In accordance with EduPredict historical audit rules, their attendance records are permanently locked and cannot be edited.
+                    </p>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Register Sheet Form -->
+        {% if student_attendance_rows %}
+            <form method="post" id="attendance-register-form" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="bulk_save">
+                <input type="hidden" name="session" value="{{ selected_session.id }}">
+                <input type="hidden" name="term" value="{{ selected_term.id }}">
+                <input type="hidden" name="class_group" value="{{ selected_group.id }}">
+
+                <!-- Quick Action Bar -->
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold text-slate-700">Quick Fill Total Meetings:</span>
+                        <input type="number" id="quick-total-input" min="1" max="300" placeholder="e.g. 60" class="w-24 text-xs rounded-xl border-slate-300 p-1.5 font-mono">
+                        <button type="button" onclick="applyQuickTotal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 bg-white hover:bg-indigo-50 border border-indigo-200 shadow-sm transition">
+                            Apply to Unlocked Rows
+                        </button>
+                        <button type="button" onclick="markAllPresent()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-700 bg-white hover:bg-emerald-50 border border-emerald-200 shadow-sm transition">
+                            Mark All Present (100%)
+                        </button>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="w-full sm:w-auto inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Save Class Attendance Register
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-hidden bg-white rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold">
+                                <tr>
+                                    <th class="p-3.5 w-12 text-center">#</th>
+                                    <th class="p-3.5">Student</th>
+                                    <th class="p-3.5 w-28 text-center">Times Present *</th>
+                                    <th class="p-3.5 w-28 text-center">Times Absent *</th>
+                                    <th class="p-3.5 w-32 text-center">Total Meetings *</th>
+                                    <th class="p-3.5 w-28 text-center">Calculated %</th>
+                                    <th class="p-3.5 w-28 text-center">Status</th>
+                                    <th class="p-3.5">Notes / Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                {% for row in student_attendance_rows %}
+                                    <tr class="hover:bg-slate-50/70 transition {% if row.is_locked %}bg-slate-50/50{% endif %}" id="row-{{ row.student.id }}">
+                                        <td class="p-3.5 text-center text-slate-400 font-mono text-[11px]">
+                                            {{ forloop.counter }}
+                                        </td>
+                                        <td class="p-3.5">
+                                            <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                                                {{ row.student.user.get_full_name }}
+                                                {% if row.is_locked %}
+                                                    <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20" title="Results Finalized - Locked">
+                                                        <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+                                                    </svg>
+                                                {% endif %}
+                                            </div>
+                                            <div class="text-[11px] text-slate-400 font-mono">{{ row.student.admission_number }}</div>
+                                        </td>
+                                        <td class="p-3 text-center">
+                                            {% if row.is_locked %}
+                                                <input type="text" value="{{ row.times_present }}" disabled class="w-20 text-center text-xs rounded-lg border-slate-200 bg-slate-100 text-slate-500 font-mono p-1.5">
+                                            {% else %}
+                                                <input type="number" name="present_{{ row.student.id }}" id="present-{{ row.student.id }}" value="{{ row.times_present }}" min="0" oninput="updateRowCalc('{{ row.student.id }}')" class="w-20 text-center text-xs rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 font-mono font-bold p-1.5">
+                                            {% endif %}
+                                        </td>
+                                        <td class="p-3 text-center">
+                                            {% if row.is_locked %}
+                                                <input type="text" value="{{ row.times_absent }}" disabled class="w-20 text-center text-xs rounded-lg border-slate-200 bg-slate-100 text-slate-500 font-mono p-1.5">
+                                            {% else %}
+                                                <input type="number" name="absent_{{ row.student.id }}" id="absent-{{ row.student.id }}" value="{{ row.times_absent }}" min="0" oninput="updateRowCalc('{{ row.student.id }}')" class="w-20 text-center text-xs rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 font-mono p-1.5">
+                                            {% endif %}
+                                        </td>
+                                        <td class="p-3 text-center">
+                                            {% if row.is_locked %}
+                                                <input type="text" value="{{ row.total_meetings }}" disabled class="w-24 text-center text-xs rounded-lg border-slate-200 bg-slate-100 text-slate-500 font-mono p-1.5">
+                                            {% else %}
+                                                <input type="number" name="total_{{ row.student.id }}" id="total-{{ row.student.id }}" value="{{ row.total_meetings }}" min="0" oninput="updateRowCalc('{{ row.student.id }}')" class="w-24 text-center text-xs rounded-lg border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 font-mono font-bold p-1.5 row-total-meeting">
+                                            {% endif %}
+                                        </td>
+                                        <td class="p-3 text-center font-mono font-black" id="pct-{{ row.student.id }}">
+                                            {% if row.percentage is not None %}
+                                                {{ row.percentage }}%
+                                            {% else %}
+                                                <span class="text-slate-400 font-normal">N/A</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="p-3 text-center" id="badge-{{ row.student.id }}">
+                                            {% if row.status_badge == 'LOCKED' %}
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                    Locked
+                                                </span>
+                                            {% elif row.status_badge == 'PERFECT' %}
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    100% Full
+                                                </span>
+                                            {% elif row.status_badge == 'GOOD' %}
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    Good
+                                                </span>
+                                            {% elif row.status_badge == 'WARNING' %}
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                                    Watchlist
+                                                </span>
+                                            {% elif row.status_badge == 'AT_RISK' %}
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                                    At Risk
+                                                </span>
+                                            {% else %}
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">
+                                                    Unrecorded
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="p-3">
+                                            {% if row.is_locked %}
+                                                <span class="text-slate-500 text-xs italic">{{ row.notes|default:"-" }}</span>
+                                            {% else %}
+                                                <input type="text" name="notes_{{ row.student.id }}" value="{{ row.notes }}" placeholder="Optional notes" class="w-full text-xs rounded-lg border-slate-300 p-1.5">
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Bottom Submit bar -->
+                    <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div class="text-xs text-slate-500">
+                            * Attendance percentage is calculated as <code class="font-mono bg-slate-200 px-1 py-0.5 rounded">(present / total) &times; 100</code>. Impossible counts (present + absent > total) will be rejected.
+                        </div>
+                        <button type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                            Save Class Attendance Register &rarr;
+                        </button>
+                    </div>
+                </div>
+            </form>
+        {% else %}
+            <div class="p-8 text-center bg-white rounded-2xl border border-dashed border-slate-200">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">No Students Enrolled in {{ selected_group.get_full_name }}</h3>
+                <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                    There are no active student enrollments for this class group during session <strong>{{ selected_session.name }}</strong>.
+                </p>
+            </div>
+        {% endif %}
+
+    {% endif %}
+
+    <!-- Individual Student Log Modal -->
+    <div id="single-entry-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xl max-w-lg w-full space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900">Log Individual Student Attendance</h3>
+                <button type="button" onclick="document.getElementById('single-entry-modal').classList.add('hidden')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="single_save">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Student Profile *</label>
+                    {{ single_form.student }}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Class Group *</label>
+                    {{ single_form.class_group }}
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Academic Session *</label>
+                        {{ single_form.session }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Academic Term *</label>
+                        {{ single_form.term }}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Present *</label>
+                        {{ single_form.times_present }}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Absent *</label>
+                        {{ single_form.times_absent }}
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Total Meetings *</label>
+                        {{ single_form.total_meetings }}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Remarks</label>
+                    {{ single_form.notes }}
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="document.getElementById('single-entry-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                        Save Individual Log
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<!-- Client-side dynamic calculator script -->
+<script>
+function updateRowCalc(studentId) {
+    const presentInput = document.getElementById('present-' + studentId);
+    const absentInput = document.getElementById('absent-' + studentId);
+    const totalInput = document.getElementById('total-' + studentId);
+    const pctCell = document.getElementById('pct-' + studentId);
+    const badgeCell = document.getElementById('badge-' + studentId);
+
+    if (!presentInput || !totalInput || !pctCell) return;
+
+    const present = parseFloat(presentInput.value);
+    const total = parseFloat(totalInput.value);
+    const absent = parseFloat(absentInput ? absentInput.value : 0) || 0;
+
+    if (isNaN(total) || total <= 0) {
+        pctCell.innerHTML = '<span class="text-slate-400 font-normal">N/A</span>';
+        if (badgeCell) badgeCell.innerHTML = '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500">Unrecorded</span>';
+        return;
+    }
+
+    if (isNaN(present)) {
+        pctCell.innerHTML = '<span class="text-slate-400 font-normal">N/A</span>';
+        return;
+    }
+
+    if (present + absent > total) {
+        pctCell.innerHTML = '<span class="text-rose-600 font-bold">Error</span>';
+        if (badgeCell) badgeCell.innerHTML = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Sum > Total</span>';
+        return;
+    }
+
+    const pct = ((present / total) * 100).toFixed(2);
+    let colorClass = 'text-emerald-700';
+    let badgeHtml = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Good</span>';
+
+    if (pct === '100.00') {
+        badgeHtml = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">100% Full</span>';
+    } else if (pct < 75.0) {
+        colorClass = 'text-rose-600';
+        badgeHtml = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">At Risk</span>';
+    } else if (pct < 80.0) {
+        colorClass = 'text-amber-600';
+        badgeHtml = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Watchlist</span>';
+    }
+
+    pctCell.innerHTML = `<span class="${colorClass}">${pct}%</span>`;
+    if (badgeCell) badgeCell.innerHTML = badgeHtml;
+}
+
+function applyQuickTotal() {
+    const quickInput = document.getElementById('quick-total-input');
+    const val = parseInt(quickInput.value);
+    if (isNaN(val) || val <= 0) {
+        alert("Please enter a valid positive number for total meetings.");
+        return;
+    }
+
+    const totalInputs = document.querySelectorAll('.row-total-meeting');
+    totalInputs.forEach(input => {
+        if (!input.disabled) {
+            input.value = val;
+            const sId = input.id.replace('total-', '');
+            updateRowCalc(sId);
+        }
+    });
+}
+
+function markAllPresent() {
+    const quickInput = document.getElementById('quick-total-input');
+    let defaultTotal = parseInt(quickInput.value) || 60;
+
+    const totalInputs = document.querySelectorAll('.row-total-meeting');
+    totalInputs.forEach(input => {
+        if (!input.disabled) {
+            const currentTotal = parseInt(input.value) || defaultTotal;
+            input.value = currentTotal;
+            const sId = input.id.replace('total-', '');
+            const presentInput = document.getElementById('present-' + sId);
+            const absentInput = document.getElementById('absent-' + sId);
+            if (presentInput && !presentInput.disabled) presentInput.value = currentTotal;
+            if (absentInput && !absentInput.disabled) absentInput.value = 0;
+            updateRowCalc(sId);
+        }
+    });
+}
+</script>
+{% endblock %}

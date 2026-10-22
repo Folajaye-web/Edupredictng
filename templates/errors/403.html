@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied (403) - EduPredict{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto text-center py-12">
+    <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+        403
+    </div>
+    <h1 class="text-2xl font-bold text-slate-900">Access Denied</h1>
+    <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+        You do not have permission to access this resource. EduPredict enforces strict school-level and role-level isolation.
+    </p>
+    <div class="mt-6">
+        <a href="{% url 'core:home' %}" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">
+            Return to Home
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+"""
+EduPredict - Production Settings
+"""
+
+from .base import *
+
+DEBUG = False
+
+# Strict production security cookies
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Production Static Files Compression
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'

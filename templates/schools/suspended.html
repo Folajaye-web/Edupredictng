@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}School Access Suspended - EduPredict{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto text-center py-12">
+    <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+        <svg class="w-8 h-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+    </div>
+    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+        Access Suspended
+    </span>
+    <h1 class="text-2xl font-bold text-slate-900 mt-3">
+        {% if school %}{{ school.name }}{% else %}School Access{% endif %} is Temporarily Suspended
+    </h1>
+    <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+        Platform access for this institution has been paused by the platform administration. All student records, teacher profiles, and school data remain securely stored and intact.
+    </p>
+    <div class="mt-4 p-4 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 text-left">
+        <strong>What should I do?</strong>
+        <ul class="list-disc list-inside mt-1 space-y-1 text-slate-500">
+            <li>If you are a student or teacher, please contact your school administration.</li>
+            <li>If you are the school owner, please check your subscription status or contact platform support.</li>
+        </ul>
+    </div>
+    <div class="mt-6 flex items-center justify-center gap-3">
+        <a href="{% url 'accounts:logout' %}" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 transition">
+            Sign Out
+        </a>
+        <a href="{% url 'core:home' %}" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">
+            Return to Home
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Server Error (500) - EduPredict{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto text-center py-12">
+    <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center mx-auto mb-4 font-bold text-xl">
+        500
+    </div>
+    <h1 class="text-2xl font-bold text-slate-900">Internal Server Error</h1>
+    <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+        An unexpected error occurred while processing this request. The system has logged the event.
+    </p>
+    <div class="mt-6">
+        <a href="{% url 'core:home' %}" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">
+            Return to Home
+        </a>
+    </div>
+</div>
+{% endblock %}

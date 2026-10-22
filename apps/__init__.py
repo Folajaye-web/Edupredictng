@@ -1,0 +1,3 @@
+"""
+EduPredict Applications Package
+"""

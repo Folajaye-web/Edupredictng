@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard - {{ user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Dashboard B: Teacher
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-mono font-medium bg-slate-100 text-slate-700">
+                    {{ profile.staff_id }}
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                Welcome, {{ user.get_full_name }}
+            </h1>
+            <p class="text-xs text-slate-500 mt-1">Teaching Staff Member at {{ school.name }} ({{ school.code }})</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="{% url 'grading:analytics' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Class Analytics
+            </a>
+            <a href="{% url 'grading:submissions' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                Results Submissions Console &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- Rejection Alert Callout if any rejected batches exist -->
+    {% if teacher_rejected_count > 0 %}
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-rose-950 uppercase tracking-wider">
+                        Action Required: {{ teacher_rejected_count }} Subject Batch(es) Returned for Revision
+                    </h3>
+                    <p class="text-xs text-rose-800 mt-0.5">
+                        The School Owner returned results with feedback. Review the corrections, update scores, and resubmit.
+                    </p>
+                </div>
+            </div>
+            <a href="{% url 'grading:submissions' %}?status=REJECTED" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-800 bg-rose-100 hover:bg-rose-200 transition shrink-0">
+                View Returned Batches &rarr;
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- Teacher Identity & Isolation Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center text-xl font-bold shadow-sm">
+                {{ user.first_name|slice:":1"|upper }}
+            </div>
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">{{ user.get_full_name }}</h2>
+                <p class="text-xs text-slate-500">{{ user.email }}</p>
+                <div class="mt-2 flex items-center gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Staff ID: {{ profile.staff_id }}
+                    </span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                        School: {{ school.name }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                <dt class="font-semibold text-slate-500 uppercase tracking-wider">Assigned School</dt>
+                <dd class="mt-1 font-bold text-slate-900 text-sm">{{ school.name }}</dd>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                <dt class="font-semibold text-slate-500 uppercase tracking-wider">Staff ID Number</dt>
+                <dd class="mt-1 font-mono font-bold text-emerald-700 text-sm">{{ profile.staff_id }}</dd>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                <dt class="font-semibold text-slate-500 uppercase tracking-wider">Qualification</dt>
+                <dd class="mt-1 font-medium text-slate-900 text-sm">{{ profile.qualification|default:"Registered Staff" }}</dd>
+            </div>
+        </dl>
+    </div>
+
+    <!-- Teacher Academic & Grading Shortcuts -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900 mb-1">Assessments & Mark Entry</h3>
+                <p class="text-xs text-slate-500 mb-4">View assigned subject assessments and enter student marks.</p>
+            </div>
+            <a href="{% url 'grading:assessments' %}" class="inline-flex items-center justify-between px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition">
+                <span>Enter Scores</span>
+                <span>&rarr;</span>
+            </a>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900 mb-1">Attendance Register</h3>
+                <p class="text-xs text-slate-500 mb-4">Record student meeting attendance logs and track participation.</p>
+            </div>
+            <a href="{% url 'grading:attendance' %}" class="inline-flex items-center justify-between px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                <span>Class Attendance</span>
+                <span>&rarr;</span>
+            </a>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900 mb-1">Results Workflow & Status</h3>
+                <p class="text-xs text-slate-500 mb-2">Track submission approvals and published records.</p>
+                <div class="flex items-center gap-2 text-[11px] mb-3">
+                    <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold font-mono">{{ teacher_pending_count }} Pending</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold font-mono">{{ teacher_published_count }} Published</span>
+                </div>
+            </div>
+            <a href="{% url 'grading:submissions' %}" class="inline-flex items-center justify-between px-4 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                <span>Submissions Hub</span>
+                <span>&rarr;</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Security Callout -->
+    <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-start gap-4">
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+        </div>
+        <div>
+            <h3 class="text-sm font-semibold text-emerald-950">Teacher Boundary & Isolation Active</h3>
+            <p class="text-xs text-emerald-700 mt-1 leading-relaxed">
+                Your account is verified and strictly bound to <strong>{{ school.name }}</strong>. You can only view and grade students enrolled in your assigned subjects.
+            </p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+
+{% block title %}Results Submissions & Approvals - EduPredict{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Phase 6: Results Governance
+                </span>
+                <span class="text-xs text-slate-400">&bull;</span>
+                <span class="text-xs font-semibold text-slate-600">
+                    {% if is_owner %}School Owner Approval Hub{% else %}Teacher Submissions Roster{% endif %}
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                Results Submissions & Approvals
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                {% if is_owner %}
+                    Review teacher-submitted term grades, authorize approvals, return feedback, and publish official records to student portals.
+                {% else %}
+                    Track submission status, review owner approvals, and resubmit corrected subject results.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="{% url 'grading:assessments' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                &larr; Assessments
+            </a>
+            {% if is_owner %}
+                <a href="{% url 'schools:owner_dashboard' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                    Owner Dashboard
+                </a>
+            {% else %}
+                <a href="{% url 'schools:teacher_dashboard' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+                    Teacher Dashboard
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+        <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Subjects</span>
+            <div class="mt-2 text-2xl font-black text-slate-900">{{ metric_total }}</div>
+            <span class="text-[11px] text-slate-400 mt-0.5 block">Configured roster</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 shadow-sm">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold text-blue-700 uppercase tracking-wider block">Pending Review</span>
+                {% if metric_pending > 0 %}
+                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                {% endif %}
+            </div>
+            <div class="mt-2 text-2xl font-black text-blue-900">{{ metric_pending }}</div>
+            <span class="text-[11px] text-blue-700 mt-0.5 block">Awaiting Owner decision</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 shadow-sm">
+            <span class="text-[10px] font-bold text-purple-700 uppercase tracking-wider block">Approved</span>
+            <div class="mt-2 text-2xl font-black text-purple-900">{{ metric_approved }}</div>
+            <span class="text-[11px] text-purple-700 mt-0.5 block">Ready for publication</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 shadow-sm">
+            <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">Published</span>
+            <div class="mt-2 text-2xl font-black text-emerald-900">{{ metric_published }}</div>
+            <span class="text-[11px] text-emerald-700 mt-0.5 block">Live in student portal</span>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 shadow-sm col-span-2 sm:col-span-1">
+            <span class="text-[10px] font-bold text-rose-700 uppercase tracking-wider block">Needs Revision</span>
+            <div class="mt-2 text-2xl font-black text-rose-900">{{ metric_rejected }}</div>
+            <span class="text-[11px] text-rose-700 mt-0.5 block">Returned to teacher</span>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <form method="get" class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="font-bold text-slate-700">Filters:</span>
+
+            <select name="session" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:ring-indigo-500">
+                {% for s in sessions %}
+                    <option value="{{ s.id }}" {% if selected_session.id == s.id %}selected{% endif %}>
+                        Session: {{ s.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="term" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:ring-indigo-500">
+                {% for t in terms %}
+                    <option value="{{ t.id }}" {% if selected_term.id == t.id %}selected{% endif %}>
+                        Term: {{ t.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="class_group" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:ring-indigo-500">
+                <option value="">All Classes</option>
+                {% for g in class_groups %}
+                    <option value="{{ g.id }}" {% if selected_group_id == g.id|stringformat:"s" %}selected{% endif %}>
+                        {{ g.get_full_name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="status" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:ring-indigo-500 font-semibold">
+                <option value="ALL" {% if status_filter == 'ALL' %}selected{% endif %}>All Statuses</option>
+                <option value="SUBMITTED" {% if status_filter == 'SUBMITTED' %}selected{% endif %}>Pending Review (Submitted)</option>
+                <option value="APPROVED" {% if status_filter == 'APPROVED' %}selected{% endif %}>Approved</option>
+                <option value="PUBLISHED" {% if status_filter == 'PUBLISHED' %}selected{% endif %}>Published</option>
+                <option value="REJECTED" {% if status_filter == 'REJECTED' %}selected{% endif %}>Returned / Needs Revision</option>
+                <option value="DRAFT" {% if status_filter == 'DRAFT' %}selected{% endif %}>Draft / Not Submitted</option>
+            </select>
+
+            <a href="{% url 'grading:submissions' %}" class="text-xs font-semibold text-indigo-600 hover:underline ml-auto">
+                Reset Filters
+            </a>
+        </form>
+    </div>
+
+    <!-- Submissions Table Form (Supports Bulk Action for Owner) -->
+    <form method="post" id="bulk-submissions-form">
+        {% csrf_token %}
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            
+            {% if is_owner %}
+                <!-- Bulk Actions Toolbar -->
+                <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-700">Owner Bulk Actions:</span>
+                        <button type="submit" name="bulk_action" value="bulk_approve" onclick="return confirm('Approve all selected submissions?');" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+                            Bulk Approve Selected
+                        </button>
+                        <button type="submit" name="bulk_action" value="bulk_publish" onclick="return confirm('Publish all selected submissions to student portals?');" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition">
+                            Bulk Publish Selected
+                        </button>
+                    </div>
+                    <span class="text-[11px] text-slate-500 font-mono">Showing {{ submission_rows|length }} subject batch(es)</span>
+                </div>
+            {% endif %}
+
+            {% if submission_rows %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
+                            <tr>
+                                {% if is_owner %}
+                                    <th class="p-3 text-center w-10">
+                                        <input type="checkbox" id="select-all" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    </th>
+                                {% endif %}
+                                <th class="p-3.5">Class & Arm</th>
+                                <th class="p-3.5">Subject</th>
+                                <th class="p-3.5">Assigned Teacher</th>
+                                <th class="p-3.5 text-center">Enrolled</th>
+                                <th class="p-3.5 text-right">Class Average</th>
+                                <th class="p-3.5 text-center">Status</th>
+                                <th class="p-3.5">Submission Details</th>
+                                <th class="p-3.5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-medium">
+                            {% for row in submission_rows %}
+                                <tr class="hover:bg-slate-50/80 transition">
+                                    {% if is_owner %}
+                                        <td class="p-3 text-center">
+                                            {% if row.submission %}
+                                                <input type="checkbox" name="selected_submissions" value="{{ row.submission.id }}" class="sub-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                            {% else %}
+                                                <span class="text-slate-300">-</span>
+                                            {% endif %}
+                                        </td>
+                                    {% endif %}
+                                    
+                                    <td class="p-3.5 font-bold text-slate-900 whitespace-nowrap">
+                                        {{ row.class_subject.class_group.get_full_name }}
+                                    </td>
+
+                                    <td class="p-3.5 whitespace-nowrap">
+                                        <div class="font-bold text-slate-900">{{ row.class_subject.subject.name }}</div>
+                                        <span class="text-[10px] font-mono text-slate-400 font-semibold">{{ row.class_subject.subject.code }}</span>
+                                    </td>
+
+                                    <td class="p-3.5 text-slate-700 whitespace-nowrap">
+                                        {{ row.teacher_name }}
+                                    </td>
+
+                                    <td class="p-3.5 text-center font-mono font-bold text-slate-800">
+                                        {{ row.total_students }}
+                                    </td>
+
+                                    <td class="p-3.5 text-right font-mono font-bold whitespace-nowrap">
+                                        {% if row.average_score is not None %}
+                                            <span class="text-slate-900">{{ row.average_score }}%</span>
+                                        {% else %}
+                                            <span class="text-slate-400 font-normal">-</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="p-3.5 text-center whitespace-nowrap">
+                                        {% if row.status == 'SUBMITTED' %}
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                                                Pending Review
+                                            </span>
+                                        {% elif row.status == 'APPROVED' %}
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                                                Approved
+                                            </span>
+                                        {% elif row.status == 'PUBLISHED' %}
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Published
+                                            </span>
+                                        {% elif row.status == 'REJECTED' %}
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200" title="{{ row.rejection_reason }}">
+                                                Needs Revision
+                                            </span>
+                                        {% else %}
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-700">
+                                                Draft
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="p-3.5 text-[11px] text-slate-500 whitespace-nowrap">
+                                        {% if row.submitted_at %}
+                                            {{ row.submitted_at|date:"M d, Y H:i" }}
+                                        {% elif row.status == 'REJECTED' %}
+                                            <span class="text-rose-600 font-medium">Feedback provided</span>
+                                        {% else %}
+                                            <span class="text-slate-400">Not yet submitted</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="p-3.5 text-right whitespace-nowrap">
+                                        <div class="flex items-center justify-end gap-1.5">
+                                            <a href="{% url 'grading:subject_results' class_subject_id=row.class_subject.id %}?session={{ selected_session.id }}&term={{ selected_term.id }}" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                                                Results Sheet &rarr;
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-12 text-center text-xs text-slate-500">
+                    No subject result batches match your selected filters.
+                </div>
+            {% endif %}
+
+        </div>
+    </form>
+
+</div>
+
+<script>
+    const selectAll = document.getElementById('select-all');
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            document.querySelectorAll('.sub-checkbox').forEach(cb => cb.checked = selectAll.checked);
+        });
+    }
+</script>
+{% endblock %}

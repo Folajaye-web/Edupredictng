@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block title %}Owner Dashboard - {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Dashboard Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Dashboard C: School Owner
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-mono font-medium bg-slate-100 text-slate-700">
+                    {{ school.code }}
+                </span>
+                {% if school.is_active %}
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        Active
+                    </span>
+                {% else %}
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                        Suspended
+                    </span>
+                {% endif %}
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">{{ school.name }}</h1>
+            <p class="text-xs text-slate-500 mt-1">Multi-school academic data domain &bull; Isolated to {{ school.name }}</p>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="{% url 'schools:owner_teachers' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                Manage Teachers
+            </a>
+            <a href="{% url 'schools:owner_students' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+                Manage Students
+            </a>
+            <a href="{% url 'grading:submissions' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Approvals & Publication
+            </a>
+            <a href="{% url 'grading:analytics' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-700 hover:bg-indigo-800 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Performance Analytics
+            </a>
+        </div>
+    </div>
+
+    <!-- Results Approval Action Alert (if submissions waiting) -->
+    {% if pending_submissions_count > 0 %}
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                    {{ pending_submissions_count }}
+                </div>
+                <div>
+                    <h3 class="text-xs font-bold text-amber-950 uppercase tracking-wider">
+                        Action Required: {{ pending_submissions_count }} Subject Result Batch(es) Awaiting Approval
+                    </h3>
+                    <p class="text-xs text-amber-800 mt-0.5">
+                        Teachers have submitted complete term calculations. Review score rosters and authorize approvals or publication.
+                    </p>
+                </div>
+            </div>
+            <a href="{% url 'grading:submissions' %}?status=SUBMITTED" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-xs transition shrink-0">
+                Review Now &rarr;
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Teachers Onboarded</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-slate-900">{{ teachers_count }}</span>
+                <span class="text-xs text-slate-500">active staff</span>
+            </div>
+            <a href="{% url 'schools:owner_teachers' %}" class="mt-3 block text-xs font-medium text-indigo-600 hover:underline">
+                View Staff Roster &rarr;
+            </a>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Enrolled Students</span>
+                <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-3xl font-extrabold text-slate-900">{{ students_count }}</span>
+                <span class="text-xs text-slate-500">students</span>
+            </div>
+            <a href="{% url 'schools:owner_students' %}" class="mt-3 block text-xs font-medium text-indigo-600 hover:underline">
+                View Student Register &rarr;
+            </a>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Data Isolation</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-3">
+                <span class="text-sm font-bold text-slate-900">Enforced by ORM</span>
+                <p class="text-xs text-slate-500 mt-1">Multi-tenant boundary verified</p>
+            </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Platform Status</span>
+                <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+            </div>
+            <div class="mt-3">
+                <span class="text-sm font-bold text-emerald-600">Active Tenant</span>
+                <p class="text-xs text-slate-500 mt-1">Ready for Phase 3 (Academics)</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- School Details & Roadmap Info -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- School Information Card -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            <h2 class="text-base font-bold text-slate-900 mb-4">Institutional Domain Information</h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                    <dt class="font-semibold text-slate-500 uppercase tracking-wider">School Name</dt>
+                    <dd class="mt-1 font-bold text-slate-900 text-sm">{{ school.name }}</dd>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                    <dt class="font-semibold text-slate-500 uppercase tracking-wider">School Code</dt>
+                    <dd class="mt-1 font-bold text-indigo-700 text-sm font-mono">{{ school.code }}</dd>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                    <dt class="font-semibold text-slate-500 uppercase tracking-wider">Contact Email</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ school.contact_email }}</dd>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                    <dt class="font-semibold text-slate-500 uppercase tracking-wider">Contact Phone</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ school.phone_number|default:"Not specified" }}</dd>
+                </div>
+                <div class="sm:col-span-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                    <dt class="font-semibold text-slate-500 uppercase tracking-wider">Registered Address</dt>
+                    <dd class="mt-1 text-slate-700">{{ school.address|default:"Not provided" }}</dd>
+                </div>
+            </dl>
+        </div>
+
+        <!-- Academic Architecture Management Hub -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+            <div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                    Phase 3 & 4 Active
+                </span>
+                <h3 class="text-base font-bold text-slate-900 mt-2">Academic Structure & Grading</h3>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Configure curriculum, academic calendars, grading schemes, and assessments:
+                </p>
+                <div class="mt-4 space-y-2">
+                    <a href="{% url 'academics:sessions' %}" class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 text-xs font-semibold text-slate-700 hover:text-indigo-700 transition">
+                        <span>1. Sessions & Terms</span>
+                        <span class="text-slate-400">&rarr;</span>
+                    </a>
+                    <a href="{% url 'academics:classes' %}" class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 text-xs font-semibold text-slate-700 hover:text-indigo-700 transition">
+                        <span>2. Class Levels & Groups</span>
+                        <span class="text-slate-400">&rarr;</span>
+                    </a>
+                    <a href="{% url 'academics:subjects' %}" class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 text-xs font-semibold text-slate-700 hover:text-indigo-700 transition">
+                        <span>3. Subjects Catalogue</span>
+                        <span class="text-slate-400">&rarr;</span>
+                    </a>
+                    <a href="{% url 'academics:enrollments' %}" class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 text-xs font-semibold text-slate-700 hover:text-indigo-700 transition">
+                        <span>4. Student Enrolments</span>
+                        <span class="text-slate-400">&rarr;</span>
+                    </a>
+                    <a href="{% url 'academics:assignments' %}" class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 text-xs font-semibold text-slate-700 hover:text-indigo-700 transition">
+                        <span>5. Teacher Assignments</span>
+                        <span class="text-slate-400">&rarr;</span>
+                    </a>
+                    <div class="pt-2 border-t border-slate-200/60 space-y-2">
+                        <a href="{% url 'grading:schemes' %}" class="flex items-center justify-between p-2 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200 text-xs font-bold text-indigo-800 transition">
+                            <span>Grading Schemes & Weights</span>
+                            <span class="text-indigo-600">&rarr;</span>
+                        </a>
+                        <a href="{% url 'grading:assessments' %}" class="flex items-center justify-between p-2 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200 text-xs font-bold text-indigo-800 transition">
+                            <span>Assessments & Score Entry</span>
+                            <span class="text-indigo-600">&rarr;</span>
+                        </a>
+                        <a href="{% url 'grading:attendance' %}" class="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200/70 text-xs font-semibold text-slate-700 hover:text-emerald-700 transition">
+                            <span>Attendance Logs</span>
+                            <span class="text-slate-400">&rarr;</span>
+                        </a>
+                        <a href="{% url 'grading:submissions' %}" class="flex items-center justify-between p-2 rounded-xl bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-900 transition">
+                            <span>Results Approvals & Publication</span>
+                            <span class="text-emerald-700">&rarr;</span>
+                        </a>
+                        <a href="{% url 'grading:analytics' %}" class="flex items-center justify-between p-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+                            <span>School Performance Analytics</span>
+                            <span>&rarr;</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-400">
+                School-isolated multi-tenant domain
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

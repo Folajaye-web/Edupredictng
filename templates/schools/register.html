@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Your School - EduPredict{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto my-6 sm:my-10">
+
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-2xl shadow-md mb-3">
+            EP
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Register Your School</h1>
+        <p class="text-sm text-slate-500 mt-1 max-w-lg mx-auto">
+            Create an independent institutional domain on EduPredict. Manage staff, students, and academic workflows with complete data isolation.
+        </p>
+    </div>
+
+    <!-- Registration Form Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
+
+        {% if form.non_field_errors %}
+            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+                {% for error in form.non_field_errors %}
+                    <p class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>{{ error }}</span>
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'schools:register' %}" class="space-y-8" novalidate>
+            {% csrf_token %}
+
+            <!-- SECTION 1: INSTITUTION DETAILS -->
+            <div class="space-y-4">
+                <div class="pb-2 border-b border-slate-100 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">1</span>
+                    <h2 class="text-base font-bold text-slate-900">School Profile Details</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="{{ form.school_name.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.school_name.label }} <span class="text-rose-500">*</span>
+                        </label>
+                        {{ form.school_name }}
+                        {% if form.school_name.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.school_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.school_code.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.school_code.label }} <span class="text-rose-500">*</span>
+                        </label>
+                        {{ form.school_code }}
+                        {% if form.school_code.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.school_code.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-1 text-[11px] text-slate-400">Short unique code used for student/staff references</p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.school_email.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.school_email.label }} <span class="text-rose-500">*</span>
+                        </label>
+                        {{ form.school_email }}
+                        {% if form.school_email.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.school_email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.phone_number.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.phone_number.label }}
+                        </label>
+                        {{ form.phone_number }}
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="{{ form.address.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.address.label }}
+                        </label>
+                        {{ form.address }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: OWNER ACCOUNT DETAILS -->
+            <div class="space-y-4">
+                <div class="pb-2 border-b border-slate-100 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">2</span>
+                    <h2 class="text-base font-bold text-slate-900">School Owner Account (Primary Administrator)</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.owner_first_name.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.owner_first_name.label }} <span class="text-rose-500">*</span>
+                        </label>
+                        {{ form.owner_first_name }}
+                        {% if form.owner_first_name.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.owner_first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.owner_last_name.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.owner_last_name.label }} <span class="text-rose-500">*</span>
+                        </label>
+                        {{ form.owner_last_name }}
+                        {% if form.owner_last_name.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.owner_last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label for="{{ form.owner_email.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.owner_email.label }} <span class="text-rose-500">*</span>
+                        </label>
+                        {{ form.owner_email }}
+                        {% if form.owner_email.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.owner_email.errors.0 }}</p>
+                        {% endif %}
+                        <p class="mt-1 text-[11px] text-slate-400">This email will be used to log in to the School Owner Dashboard</p>
+                    </div>
+
+                    <div>
+                        <label for="{{ form.password.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.password.label }} <span class="text-rose-500">*</span>
+                        </label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.password.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label for="{{ form.password_confirm.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            {{ form.password_confirm.label }} <span class="text-rose-500">*</span>
+                        </label>
+                        {{ form.password_confirm }}
+                        {% if form.password_confirm.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.password_confirm.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Section -->
+            <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <p class="text-xs text-slate-500">
+                    Already registered? <a href="{% url 'accounts:login' %}" class="text-indigo-600 font-semibold hover:underline">Sign in here</a>
+                </p>
+                <button type="submit" class="px-6 py-3 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                    Complete School Registration &rarr;
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+{% endblock %}

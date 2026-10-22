@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}EduPredict - Multi-School Performance Management System{% endblock %}
+
+{% block content %}
+<div class="space-y-10 py-4">
+
+    <!-- Hero Section -->
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white p-8 sm:p-12 shadow-xl">
+        <div class="relative z-10 max-w-3xl space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-indigo-200 border border-white/15 text-xs font-semibold tracking-wide">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Phase 1 Foundation Deployed & Active
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
+                Multi-School Academic Performance & Results System
+            </h1>
+            <p class="text-sm sm:text-base text-indigo-100/90 leading-relaxed max-w-2xl">
+                EduPredict delivers institutional academic governance, verified continuous assessment calculations, attendance weighting, and multi-tier approval workflows across four strictly isolated dashboards.
+            </p>
+            <div class="pt-4 flex flex-wrap items-center gap-4">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold bg-white text-indigo-900 hover:bg-indigo-50 shadow-md transition">
+                        View User Profile ({{ user.email }})
+                    </a>
+                    <a href="{% url 'accounts:logout' %}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold bg-indigo-800/80 hover:bg-indigo-700 text-white border border-indigo-700 transition">
+                        Sign Out
+                    </a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-bold bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg transition">
+                        Sign In to Dashboard &rarr;
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Background subtle decorative pattern -->
+        <div class="absolute -right-12 -bottom-12 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    </div>
+
+    <!-- The Four Dashboards Architecture Grid -->
+    <div>
+        <div class="mb-6">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900">The Four Role-Isolated Dashboards</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Each role is enforced by server-side querysets, model-level rules, and explicit state workflows</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            
+            <!-- Dashboard A: Student -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                        </svg>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-100 text-sky-800 uppercase tracking-wider">Dashboard A</span>
+                    <h3 class="text-base font-bold text-slate-900 mt-2">Student Dashboard</h3>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                        Strictly isolated view of verified and published results, lesson attendance logs, pre-exam performance baselines, and individual recommendations.
+                    </p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] font-medium text-slate-400">
+                    Strict publication firewall
+                </div>
+            </div>
+
+            <!-- Dashboard B: Teacher -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800 uppercase tracking-wider">Dashboard B</span>
+                    <h3 class="text-base font-bold text-slate-900 mt-2">Teacher Dashboard</h3>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                        Score entry for continuous assessments and examinations, daily attendance register, performance notes, and formal result submission to the owner.
+                    </p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] font-medium text-slate-400">
+                    Submission locks & validation
+                </div>
+            </div>
+
+            <!-- Dashboard C: School Owner -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-100 text-indigo-800 uppercase tracking-wider">Dashboard C</span>
+                    <h3 class="text-base font-bold text-slate-900 mt-2">School Owner Dashboard</h3>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                        Curriculum structure, 20%/30% CA configuration, attendance weighting toggle, result approval or rejection with reasons, publishing, and audit logs.
+                    </p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] font-medium text-slate-400">
+                    Approval & audit trail
+                </div>
+            </div>
+
+            <!-- Dashboard D: Super Admin -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-100 text-purple-800 uppercase tracking-wider">Dashboard D</span>
+                    <h3 class="text-base font-bold text-slate-900 mt-2">Super Admin Dashboard</h3>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                        Platform-level tenant registration, subscription tracking, payment verification, and school access controls without invading student privacy.
+                    </p>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] font-medium text-slate-400">
+                    Platform governance
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Phase 1 Verification Cards -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">Foundation Architecture Specifications</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="font-bold text-slate-900 block mb-1">Custom User Model</span>
+                <p class="text-slate-600 leading-relaxed">
+                    Inherits <code class="font-mono text-indigo-600">AbstractBaseUser</code> and <code class="font-mono text-indigo-600">PermissionsMixin</code> with email as unique identifier, normalized and validated before first DB migration.
+                </p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="font-bold text-slate-900 block mb-1">Zero Node.js Backend</span>
+                <p class="text-slate-600 leading-relaxed">
+                    Styles are generated using the verified standalone Tailwind CLI binary (<code class="font-mono text-indigo-600">bin/tailwindcss</code>), keeping the server pure Python and Django.
+                </p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                <span class="font-bold text-slate-900 block mb-1">Multi-Environment Database</span>
+                <p class="text-slate-600 leading-relaxed">
+                    Dynamic URI parser supports SQLite for rapid unit testing and full PostgreSQL connectivity via <code class="font-mono text-indigo-600">psycopg2-binary</code>.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

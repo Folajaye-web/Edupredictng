@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Academic History - {{ student.user.get_full_name }} - {{ school.name }}{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Top Navigation / Breadcrumb -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a href="{% url 'grading:analytics' %}?tab=students" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition">
+                    &larr; Performance Analytics
+                </a>
+                <span class="text-xs text-slate-400">&bull;</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">
+                    {{ student.admission_number }}
+                </span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Official Published Records
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                {{ student.user.get_full_name|default:student.admission_number }}
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Comprehensive historical academic performance and attendance records across all available published terms.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <a href="{% url 'grading:analytics' %}?tab=students" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-xs transition">
+                &larr; Back to Roster
+            </a>
+            {% if membership_role == 'SCHOOL_OWNER' %}
+                <a href="{% url 'schools:owner_dashboard' %}" class="px-4 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                    Owner Dashboard
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Student Summary Metrics Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Cumulative Published Average</span>
+            <div class="mt-2 text-3xl font-black text-indigo-700">
+                {% if history.cumulative_average is not None %}{{ history.cumulative_average }}%{% else %}&mdash;{% endif %}
+            </div>
+            <span class="text-[11px] text-slate-500 mt-1 block">Across all published terms</span>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Published Terms Recorded</span>
+            <div class="mt-2 text-3xl font-black text-slate-900">
+                {{ history.total_periods }}
+            </div>
+            <span class="text-[11px] text-slate-500 mt-1 block">Completed term records</span>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Total Subject Results</span>
+            <div class="mt-2 text-3xl font-black text-slate-900">
+                {{ history.total_published_subjects }}
+            </div>
+            <span class="text-[11px] text-slate-500 mt-1 block">Published evaluations</span>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Score Range</span>
+            <div class="mt-2 text-2xl font-black text-slate-900">
+                {% if history.lowest_record and history.highest_record %}
+                    {{ history.lowest_record.final_score }}% &ndash; {{ history.highest_record.final_score }}%
+                {% else %}
+                    &mdash;
+                {% endif %}
+            </div>
+            <span class="text-[11px] text-slate-500 mt-1 block">Lowest to highest grade</span>
+        </div>
+    </div>
+
+    <!-- Student Score Progression Line Chart (if more than 1 term) -->
+    {% if history.periods|length > 1 %}
+        <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Academic Progression Across Terms</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Historical term averages tracking changes over time</p>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">
+                    {{ history.periods|length }} Terms
+                </span>
+            </div>
+            <div class="mt-4 relative h-56 w-full">
+                <canvas id="studentProgressionChart"></canvas>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Term-by-Term History Breakdown Cards -->
+    <div class="space-y-6">
+        {% for period in history.periods %}
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Period Header -->
+                <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+                                {{ period.period_label }}
+                            </span>
+                            <span class="text-xs font-bold text-slate-700">
+                                Term Average: <span class="text-indigo-700 text-sm">{{ period.term_average }}%</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-3 mt-1.5 text-xs text-slate-500">
+                            <span>Score Change: 
+                                {% if period.score_delta is not None %}
+                                    <span class="font-bold {% if period.score_delta > 0 %}text-emerald-700{% elif period.score_delta < 0 %}text-rose-700{% else %}text-slate-700{% endif %}">
+                                        {{ period.score_delta_formatted }}
+                                    </span>
+                                {% else %}
+                                    <span class="font-semibold text-slate-600">Baseline (First published term)</span>
+                                {% endif %}
+                            </span>
+                            <span>&bull;</span>
+                            <span>{{ period.subject_count }} subject(s) evaluated</span>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Summary with Strict Distinction -->
+                    <div class="p-3 rounded-xl bg-white border border-slate-200 sm:text-right text-xs">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Attendance Summary</span>
+                        <div class="mt-0.5 font-bold text-slate-900">
+                            {% if period.attendance_is_unavailable %}
+                                <span class="text-slate-500 italic">{{ period.attendance_display }}</span>
+                            {% elif period.attendance_is_zero %}
+                                <span class="text-rose-700 font-bold">0.00% (Genuine Zero Attendance - 0/{{ period.attendance_record.total_meetings }})</span>
+                            {% else %}
+                                <span class="text-emerald-700 font-bold">{{ period.attendance_display }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subjects Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-50/50 text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4">Subject</th>
+                                <th class="py-3 px-4 text-center">Final Score</th>
+                                <th class="py-3 px-4 text-center">Grade</th>
+                                <th class="py-3 px-4 text-center">Grade Point</th>
+                                <th class="py-3 px-4">Remark</th>
+                                <th class="py-3 px-4 text-right">CA / Exam / Attendance</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-slate-700">
+                            {% for res in period.results %}
+                                <tr class="hover:bg-slate-50/50 transition">
+                                    <td class="py-3 px-4">
+                                        <div class="font-bold text-slate-900">{{ res.class_subject.subject.name }}</div>
+                                        <div class="text-[10px] font-mono text-slate-400">{{ res.class_subject.subject.code }} &bull; {{ res.class_subject.class_group.get_full_name }}</div>
+                                    </td>
+                                    <td class="py-3 px-4 text-center">
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-full font-bold text-xs {% if res.final_score >= 70 %}bg-emerald-50 text-emerald-700 border border-emerald-200{% elif res.final_score >= 50 %}bg-indigo-50 text-indigo-700 border border-indigo-200{% elif res.final_score == 0 %}bg-slate-100 text-slate-800 border border-slate-300{% else %}bg-rose-50 text-rose-700 border border-rose-200{% endif %}">
+                                            {% if res.final_score == 0 %}
+                                                0.00% (Genuine Zero)
+                                            {% else %}
+                                                {{ res.final_score }}%
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-4 text-center font-bold text-slate-900">{{ res.grade_letter }}</td>
+                                    <td class="py-3 px-4 text-center font-mono font-medium">{{ res.grade_point }}</td>
+                                    <td class="py-3 px-4 font-medium text-slate-700">{{ res.remark }}</td>
+                                    <td class="py-3 px-4 text-right font-mono text-slate-600 text-[11px]">
+                                        CA: {{ res.ca_total }}% | Exam: {{ res.exam_total }}% | Att: {{ res.attendance_total }}%
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% empty %}
+            <div class="p-12 text-center rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
+                <p class="text-sm text-slate-500">No published results exist for this student yet.</p>
+                <p class="text-xs text-slate-400">Results become visible only after teacher submission and owner publication.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    {% if history.periods|length > 1 %}
+        const ctx = document.getElementById('studentProgressionChart');
+        if (ctx) {
+            const labels = [{% for p in history.periods %}"{{ p.period_label|escapejs }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
+            const data = [{% for p in history.periods %}{{ p.term_average }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Term Average (%)',
+                        data: data,
+                        borderColor: 'rgb(79, 70, 229)',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: 'rgb(67, 56, 202)',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { callback: v => v + '%' }
+                        }
+                    }
+                }
+            });
+        }
+    {% endif %}
+});
+</script>
+{% endblock %}

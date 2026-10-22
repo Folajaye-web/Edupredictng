@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block title %}Academic Sessions & Terms - {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <a href="{% url 'schools:owner_dashboard' %}" class="text-xs font-semibold text-indigo-600 hover:underline">
+                    &larr; Back to Owner Dashboard
+                </a>
+                <span class="text-slate-300">&bull;</span>
+                <span class="text-xs text-slate-500">{{ school.name }}</span>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Academic Sessions & Terms</h1>
+            <p class="text-xs text-slate-500 mt-1">Configure academic years and customizable term structures (1 to 4 terms) for {{ school.name }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'academics:classes' %}" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                Classes & Groups &rarr;
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Forms Column (Left) -->
+        <div class="space-y-6">
+            
+            <!-- 1. Add Academic Session -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                        1
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Create Academic Session</h2>
+                        <p class="text-[11px] text-slate-500">e.g. 2025/2026 Academic Year</p>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'academics:sessions' %}" class="space-y-3.5" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_session">
+
+                    <div>
+                        <label for="{{ session_form.name.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Session Name <span class="text-rose-500">*</span>
+                        </label>
+                        {{ session_form.name }}
+                        {% if session_form.name.errors %}
+                            <p class="mt-1 text-xs text-rose-600">{{ session_form.name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="{{ session_form.start_date.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                                Start Date <span class="text-rose-500">*</span>
+                            </label>
+                            {{ session_form.start_date }}
+                        </div>
+                        <div>
+                            <label for="{{ session_form.end_date.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                                End Date <span class="text-rose-500">*</span>
+                            </label>
+                            {{ session_form.end_date }}
+                            {% if session_form.end_date.errors %}
+                                <p class="mt-1 text-xs text-rose-600">{{ session_form.end_date.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        {{ session_form.is_current }}
+                        <label for="{{ session_form.is_current.id_for_label }}" class="text-xs text-slate-700 select-none cursor-pointer">
+                            Mark as current active session
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full mt-2 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                        Save Academic Session
+                    </button>
+                </form>
+            </div>
+
+            <!-- 2. Add Term to Session -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">
+                        2
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Add Term to Session</h2>
+                        <p class="text-[11px] text-slate-500">Custom names (1 to 4 terms)</p>
+                    </div>
+                </div>
+
+                <form method="post" action="{% url 'academics:sessions' %}" class="space-y-3.5" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_term">
+
+                    <div>
+                        <label for="{{ term_form.session.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                            Academic Session <span class="text-rose-500">*</span>
+                        </label>
+                        {{ term_form.session }}
+                        {% if term_form.session.errors %}
+                            <p class="mt-1 text-xs text-rose-600">{{ term_form.session.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="col-span-2">
+                            <label for="{{ term_form.name.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                                Term Name <span class="text-rose-500">*</span>
+                            </label>
+                            {{ term_form.name }}
+                            {% if term_form.name.errors %}
+                                <p class="mt-1 text-xs text-rose-600">{{ term_form.name.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label for="{{ term_form.term_number.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                                Order <span class="text-rose-500">*</span>
+                            </label>
+                            {{ term_form.term_number }}
+                            {% if term_form.term_number.errors %}
+                                <p class="mt-1 text-xs text-rose-600">{{ term_form.term_number.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="{{ term_form.start_date.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                                Start Date <span class="text-rose-500">*</span>
+                            </label>
+                            {{ term_form.start_date }}
+                        </div>
+                        <div>
+                            <label for="{{ term_form.end_date.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                                End Date <span class="text-rose-500">*</span>
+                            </label>
+                            {{ term_form.end_date }}
+                            {% if term_form.end_date.errors %}
+                                <p class="mt-1 text-xs text-rose-600">{{ term_form.end_date.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        {{ term_form.is_current }}
+                        <label for="{{ term_form.is_current.id_for_label }}" class="text-xs text-slate-700 select-none cursor-pointer">
+                            Mark as current active term
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full mt-2 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+                        Add Term
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- Sessions & Terms Roster (Right) -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            {% if sessions %}
+                {% for session in sessions %}
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        
+                        <!-- Session Header -->
+                        <div class="p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-bold text-slate-900">{{ session.name }}</h3>
+                                    {% if session.is_current %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                            Current Active Session
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">
+                                    {{ session.start_date|date:"M d, Y" }} &mdash; {{ session.end_date|date:"M d, Y" }}
+                                </p>
+                            </div>
+
+                            {% if not session.is_current %}
+                                <form method="post" action="{% url 'academics:session_set_current' session.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 shadow-xs transition">
+                                        Set as Current
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+
+                        <!-- Nested Terms Table -->
+                        <div class="p-5">
+                            <div class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">
+                                Configured Terms ({{ session.terms.count }})
+                            </div>
+
+                            {% if session.terms.all %}
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left text-xs">
+                                        <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider">
+                                            <tr>
+                                                <th class="px-3 py-2 font-semibold">Order</th>
+                                                <th class="px-3 py-2 font-semibold">Term Name</th>
+                                                <th class="px-3 py-2 font-semibold">Duration</th>
+                                                <th class="px-3 py-2 font-semibold">Status</th>
+                                                <th class="px-3 py-2 font-semibold text-right">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-slate-100">
+                                            {% for term in session.terms.all %}
+                                                <tr class="hover:bg-slate-50/70 transition">
+                                                    <td class="px-3 py-2.5 font-bold text-slate-700">Term {{ term.term_number }}</td>
+                                                    <td class="px-3 py-2.5 font-semibold text-slate-900">{{ term.name }}</td>
+                                                    <td class="px-3 py-2.5 text-slate-500">
+                                                        {{ term.start_date|date:"M d" }} &ndash; {{ term.end_date|date:"M d, Y" }}
+                                                    </td>
+                                                    <td class="px-3 py-2.5">
+                                                        {% if term.is_current %}
+                                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                                Active Term
+                                                            </span>
+                                                        {% else %}
+                                                            <span class="text-slate-400 text-[11px]">Inactive</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="px-3 py-2.5 text-right">
+                                                        {% if not term.is_current %}
+                                                            <form method="post" action="{% url 'academics:term_set_current' term.id %}" class="inline">
+                                                                {% csrf_token %}
+                                                                <button type="submit" class="px-2.5 py-1 rounded text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 border border-indigo-200 transition">
+                                                                    Set Current
+                                                                </button>
+                                                            </form>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-xs text-slate-400 italic py-2">
+                                    No terms defined for this session yet. Use the "Add Term to Session" form on the left.
+                                </p>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900">No Academic Sessions Configured</h3>
+                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                        Create your first academic year (e.g. 2025/2026) using the form on the left.
+                    </p>
+                </div>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
