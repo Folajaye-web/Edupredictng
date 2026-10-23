@@ -1,0 +1,605 @@
+[
+{
+  "model": "schools.school",
+  "pk": 1,
+  "fields": {
+    "name": "Lagos Model College",
+    "code": "LMC-001",
+    "contact_email": "info@lagosmodel.edu.ng",
+    "phone_number": "+2348012345678",
+    "address": "Victoria Island, Lagos",
+    "is_active": true,
+    "created_at": "2026-10-19T17:28:34.724Z",
+    "updated_at": "2026-10-19T17:28:34.724Z"
+  }
+},
+{
+  "model": "schools.school",
+  "pk": 2,
+  "fields": {
+    "name": "Greensprings Academy",
+    "code": "GSA-002",
+    "contact_email": "info@greensprings.edu.ng",
+    "phone_number": "+2348098765432",
+    "address": "Lekki Phase 1, Lagos",
+    "is_active": true,
+    "created_at": "2026-10-19T17:28:34.740Z",
+    "updated_at": "2026-10-19T17:28:34.740Z"
+  }
+},
+{
+  "model": "schools.school",
+  "pk": 3,
+  "fields": {
+    "name": "LMC",
+    "code": "LMC-TEMP",
+    "contact_email": "a@a.com",
+    "phone_number": "",
+    "address": "",
+    "is_active": true,
+    "created_at": "2026-10-20T08:14:23.798Z",
+    "updated_at": "2026-10-20T08:14:23.798Z"
+  }
+},
+{
+  "model": "schools.school",
+  "pk": 4,
+  "fields": {
+    "name": "LMC2",
+    "code": "LMC-T2",
+    "contact_email": "a@a.com",
+    "phone_number": "",
+    "address": "",
+    "is_active": true,
+    "created_at": "2026-10-20T08:14:35.534Z",
+    "updated_at": "2026-10-20T08:14:35.534Z"
+  }
+},
+{
+  "model": "academics.academicsession",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.357Z",
+    "updated_at": "2026-10-19T17:40:42.357Z",
+    "name": "2025/2026",
+    "start_date": "2025-09-01",
+    "end_date": "2026-07-20",
+    "is_current": true
+  }
+},
+{
+  "model": "academics.term",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.359Z",
+    "updated_at": "2026-10-19T17:40:42.359Z",
+    "session": 1,
+    "name": "First Term",
+    "term_number": 1,
+    "start_date": "2025-09-01",
+    "end_date": "2025-12-15",
+    "is_current": true
+  }
+},
+{
+  "model": "academics.term",
+  "pk": 2,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.361Z",
+    "updated_at": "2026-10-19T17:40:42.361Z",
+    "session": 1,
+    "name": "Second Term",
+    "term_number": 2,
+    "start_date": "2026-01-08",
+    "end_date": "2026-04-05",
+    "is_current": false
+  }
+},
+{
+  "model": "academics.term",
+  "pk": 3,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.363Z",
+    "updated_at": "2026-10-19T17:40:42.363Z",
+    "session": 1,
+    "name": "Third Term",
+    "term_number": 3,
+    "start_date": "2026-04-20",
+    "end_date": "2026-07-20",
+    "is_current": false
+  }
+},
+{
+  "model": "academics.classlevel",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.366Z",
+    "updated_at": "2026-10-19T17:40:42.366Z",
+    "name": "Primary 1",
+    "order_rank": 1,
+    "is_active": true
+  }
+},
+{
+  "model": "academics.classlevel",
+  "pk": 2,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.367Z",
+    "updated_at": "2026-10-19T17:40:42.367Z",
+    "name": "JSS 1",
+    "order_rank": 7,
+    "is_active": true
+  }
+},
+{
+  "model": "academics.classlevel",
+  "pk": 3,
+  "fields": {
+    "school": 3,
+    "created_at": "2026-10-20T08:14:24.202Z",
+    "updated_at": "2026-10-20T08:14:24.202Z",
+    "name": "Primary 1",
+    "order_rank": 1,
+    "is_active": true
+  }
+},
+{
+  "model": "academics.classlevel",
+  "pk": 4,
+  "fields": {
+    "school": 4,
+    "created_at": "2026-10-20T08:14:35.536Z",
+    "updated_at": "2026-10-20T08:14:35.536Z",
+    "name": "Primary 1",
+    "order_rank": 1,
+    "is_active": true
+  }
+},
+{
+  "model": "academics.classgroup",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.369Z",
+    "updated_at": "2026-10-19T17:40:42.369Z",
+    "class_level": 1,
+    "name": "Gold",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.classgroup",
+  "pk": 2,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.371Z",
+    "updated_at": "2026-10-19T17:40:42.371Z",
+    "class_level": 1,
+    "name": "Blue",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.subject",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.373Z",
+    "updated_at": "2026-10-19T17:40:42.373Z",
+    "name": "Mathematics",
+    "code": "MTH",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.subject",
+  "pk": 2,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.375Z",
+    "updated_at": "2026-10-19T17:40:42.375Z",
+    "name": "English Language",
+    "code": "ENG",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.subject",
+  "pk": 3,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.376Z",
+    "updated_at": "2026-10-19T17:40:42.376Z",
+    "name": "Basic Science",
+    "code": "SCI",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.classsubject",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.378Z",
+    "updated_at": "2026-10-19T17:40:42.378Z",
+    "class_group": 1,
+    "subject": 1,
+    "is_active": true
+  }
+},
+{
+  "model": "academics.classsubject",
+  "pk": 2,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.380Z",
+    "updated_at": "2026-10-19T17:40:42.380Z",
+    "class_group": 1,
+    "subject": 2,
+    "is_active": true
+  }
+},
+{
+  "model": "academics.studentenrollment",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.384Z",
+    "updated_at": "2026-10-19T17:40:42.384Z",
+    "student": 1,
+    "session": 1,
+    "class_group": 1,
+    "enrollment_date": "2026-10-19",
+    "is_active": true
+  }
+},
+{
+  "model": "academics.teacherassignment",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:40:42.388Z",
+    "updated_at": "2026-10-19T17:40:42.388Z",
+    "teacher": 1,
+    "class_subject": 1,
+    "session": 1,
+    "is_active": true
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "yjdzip8g4so6esy3cfe3n1iudtnprjnj",
+  "fields": {
+    "session_data": ".eJxVjMEOwiAQRP-FsyHKWmA9evcbyLIsUjU0Ke3J-O_SpAe9Tea9mbcKtC4lrE3mMCZ1UV4dfrtI_JS6gfSgep80T3WZx6g3Re-06duU5HXd3b-DQq30NfrBg8tGnPUJIoI5WUZj2WZAtD0Y8OCFEVIcnDB1Ts7ms2QDR1CfL8FDN0E:1xJ4zI:-iknKUuEMp0rtJvQr7rNw9nwBz8ImHrHCgECyAy_tS8",
+    "expire_date": "2026-11-03T08:14:24.595Z"
+  }
+},
+{
+  "model": "accounts.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$anInjhOqEoJq76b9YmRvTE$CarlJ090Hk7BHj4Gt9uZHcYCQrJa2RdG9ozR8KELV4o=",
+    "last_login": null,
+    "is_superuser": true,
+    "email": "admin@edupredict.com",
+    "first_name": "Platform",
+    "last_name": "Administrator",
+    "phone_number": "",
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2026-10-19T17:04:09.969Z",
+    "updated_at": "2026-10-19T17:04:10.399Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$d827QU0UunwlgqrXOC7vY4$IyMPNtN4yPkQhuV0KWLNaSsKDVOixuuZNkEUrNCAVPw=",
+    "last_login": null,
+    "is_superuser": false,
+    "email": "owner.demo@lagosmodel.edu.ng",
+    "first_name": "Chukwuma",
+    "last_name": "Eze",
+    "phone_number": "",
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2026-10-19T17:04:10.416Z",
+    "updated_at": "2026-10-19T17:04:10.853Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$pTreimI5G26WhUjpkCInzk$S2R0xuyrxiqJDqV6/PI/lxw3Hx7oCwU6XCdx7CBW114=",
+    "last_login": null,
+    "is_superuser": false,
+    "email": "teacher.demo@lagosmodel.edu.ng",
+    "first_name": "Amina",
+    "last_name": "Bello",
+    "phone_number": "",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-10-19T17:04:10.855Z",
+    "updated_at": "2026-10-19T17:04:11.289Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$btLXbYcWiT60sKsTgnEJrQ$Zwn9UNbyS90EZEK9kzWW0vQC0eEwceCs2AnVwYIyokY=",
+    "last_login": null,
+    "is_superuser": false,
+    "email": "student.demo@lagosmodel.edu.ng",
+    "first_name": "Emeka",
+    "last_name": "Okafor",
+    "phone_number": "",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-10-19T17:04:11.291Z",
+    "updated_at": "2026-10-19T17:04:11.721Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$oaMAYHzIkycen6NHYd1jni$ANnIDOZ7MYtFrExfZN9bVWgD78RotevfzxebU2v96V4=",
+    "last_login": null,
+    "is_superuser": false,
+    "email": "owner@greensprings.edu.ng",
+    "first_name": "Folashade",
+    "last_name": "Adefisayo",
+    "phone_number": "",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-10-19T17:28:34.742Z",
+    "updated_at": "2026-10-19T17:28:35.135Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$nAEQIGuE9dtQRXuTGRJlm2$wGEJFow6B7v04440Ena9tG4GGsYX0WVW45nyxdZ91vU=",
+    "last_login": null,
+    "is_superuser": false,
+    "email": "teacher@greensprings.edu.ng",
+    "first_name": "Babajide",
+    "last_name": "Sanwo",
+    "phone_number": "",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-10-19T17:28:35.149Z",
+    "updated_at": "2026-10-19T17:28:35.536Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$qll4qpNPYTJiAv8qY6j3zD$3+uJgERGUrpwcqhsEdYGgAGqR6ZLWZCK+l+iDN9P+TA=",
+    "last_login": null,
+    "is_superuser": false,
+    "email": "student@greensprings.edu.ng",
+    "first_name": "Kelechi",
+    "last_name": "Iheanacho",
+    "phone_number": "",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-10-19T17:28:35.542Z",
+    "updated_at": "2026-10-19T17:28:35.928Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.customuser",
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$i6E1qntEggn96ZLdJ2ytwc$Riq6bNULu3BiyuGQLe/npIfq7DAtcwRL+akupLlO33M=",
+    "last_login": "2026-10-20T08:14:24.594Z",
+    "is_superuser": false,
+    "email": "owner@temp.edu",
+    "first_name": "O",
+    "last_name": "E",
+    "phone_number": "",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-10-20T08:14:23.800Z",
+    "updated_at": "2026-10-20T08:14:24.190Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "schools.schoolmembership",
+  "pk": 1,
+  "fields": {
+    "user": [
+      "owner.demo@lagosmodel.edu.ng"
+    ],
+    "school": 1,
+    "role": "SCHOOL_OWNER",
+    "is_primary": true,
+    "is_active": true,
+    "created_at": "2026-10-19T17:28:34.728Z",
+    "updated_at": "2026-10-19T17:28:34.728Z"
+  }
+},
+{
+  "model": "schools.schoolmembership",
+  "pk": 2,
+  "fields": {
+    "user": [
+      "teacher.demo@lagosmodel.edu.ng"
+    ],
+    "school": 1,
+    "role": "TEACHER",
+    "is_primary": true,
+    "is_active": true,
+    "created_at": "2026-10-19T17:28:34.730Z",
+    "updated_at": "2026-10-19T17:28:34.730Z"
+  }
+},
+{
+  "model": "schools.schoolmembership",
+  "pk": 3,
+  "fields": {
+    "user": [
+      "student.demo@lagosmodel.edu.ng"
+    ],
+    "school": 1,
+    "role": "STUDENT",
+    "is_primary": true,
+    "is_active": true,
+    "created_at": "2026-10-19T17:28:34.735Z",
+    "updated_at": "2026-10-19T17:28:34.735Z"
+  }
+},
+{
+  "model": "schools.schoolmembership",
+  "pk": 4,
+  "fields": {
+    "user": [
+      "admin@edupredict.com"
+    ],
+    "school": null,
+    "role": "SUPER_ADMIN",
+    "is_primary": true,
+    "is_active": true,
+    "created_at": "2026-10-19T17:28:34.739Z",
+    "updated_at": "2026-10-19T17:28:34.739Z"
+  }
+},
+{
+  "model": "schools.schoolmembership",
+  "pk": 5,
+  "fields": {
+    "user": [
+      "owner@greensprings.edu.ng"
+    ],
+    "school": 2,
+    "role": "SCHOOL_OWNER",
+    "is_primary": true,
+    "is_active": true,
+    "created_at": "2026-10-19T17:28:35.148Z",
+    "updated_at": "2026-10-19T17:28:35.148Z"
+  }
+},
+{
+  "model": "schools.schoolmembership",
+  "pk": 6,
+  "fields": {
+    "user": [
+      "teacher@greensprings.edu.ng"
+    ],
+    "school": 2,
+    "role": "TEACHER",
+    "is_primary": true,
+    "is_active": true,
+    "created_at": "2026-10-19T17:28:35.539Z",
+    "updated_at": "2026-10-19T17:28:35.539Z"
+  }
+},
+{
+  "model": "schools.schoolmembership",
+  "pk": 7,
+  "fields": {
+    "user": [
+      "student@greensprings.edu.ng"
+    ],
+    "school": 2,
+    "role": "STUDENT",
+    "is_primary": true,
+    "is_active": true,
+    "created_at": "2026-10-19T17:28:35.930Z",
+    "updated_at": "2026-10-19T17:28:35.930Z"
+  }
+},
+{
+  "model": "schools.schoolmembership",
+  "pk": 8,
+  "fields": {
+    "user": [
+      "owner@temp.edu"
+    ],
+    "school": 3,
+    "role": "SCHOOL_OWNER",
+    "is_primary": true,
+    "is_active": true,
+    "created_at": "2026-10-20T08:14:24.201Z",
+    "updated_at": "2026-10-20T08:14:24.201Z"
+  }
+},
+{
+  "model": "schools.teacherprofile",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:28:34.732Z",
+    "updated_at": "2026-10-19T17:28:34.732Z",
+    "user": [
+      "teacher.demo@lagosmodel.edu.ng"
+    ],
+    "staff_id": "LMC-T01",
+    "qualification": "M.Sc Mathematics"
+  }
+},
+{
+  "model": "schools.teacherprofile",
+  "pk": 2,
+  "fields": {
+    "school": 2,
+    "created_at": "2026-10-19T17:28:35.540Z",
+    "updated_at": "2026-10-19T17:28:35.540Z",
+    "user": [
+      "teacher@greensprings.edu.ng"
+    ],
+    "staff_id": "GSA-T01",
+    "qualification": "B.Sc Physics"
+  }
+},
+{
+  "model": "schools.studentprofile",
+  "pk": 1,
+  "fields": {
+    "school": 1,
+    "created_at": "2026-10-19T17:28:34.736Z",
+    "updated_at": "2026-10-19T17:28:34.736Z",
+    "user": [
+      "student.demo@lagosmodel.edu.ng"
+    ],
+    "admission_number": "LMC-S01",
+    "date_of_birth": null,
+    "gender": "Male"
+  }
+},
+{
+  "model": "schools.studentprofile",
+  "pk": 2,
+  "fields": {
+    "school": 2,
+    "created_at": "2026-10-19T17:28:35.932Z",
+    "updated_at": "2026-10-19T17:28:35.932Z",
+    "user": [
+      "student@greensprings.edu.ng"
+    ],
+    "admission_number": "GSA-S01",
+    "date_of_birth": null,
+    "gender": "Female"
+  }
+}
+]

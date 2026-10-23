@@ -22,11 +22,21 @@ if not SECRET_KEY or SECRET_KEY == 'MY_SECRET_KEY':
 
 DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = [
+env_allowed_hosts = [
     host.strip()
-    for host in os.environ.get('ALLOWED_HOSTS', '*,.run.app,localhost,127.0.0.1,0.0.0.0').split(',')
+    for host in os.environ.get('ALLOWED_HOSTS', '').split(',')
     if host.strip()
 ]
+ALLOWED_HOSTS = list(dict.fromkeys([
+    'localhost',
+    '127.0.0.1',
+    '0.0.0.0',
+    '.run.app',
+    'testserver',
+] + env_allowed_hosts))
+if DEBUG or '*' in env_allowed_hosts or not env_allowed_hosts:
+    if '*' not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append('*')
 
 # CSRF Trusted Origins (needed for Cloud Run & AI Studio preview domains)
 CSRF_TRUSTED_ORIGINS = [
@@ -97,6 +107,8 @@ TEMPLATES = [
 WSGI_APPLICATION = 'edupredict.wsgi.application'
 ASGI_APPLICATION = 'edupredict.asgi.application'
 
+import socket
+
 # Database Configuration
 def parse_database_url(url: str):
     """Parse standard database connection URLs (PostgreSQL or SQLite)."""
@@ -111,15 +123,59 @@ def parse_database_url(url: str):
 
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme in ('postgres', 'postgresql', 'pgsql'):
-        return {
+        host = parsed.hostname or 'localhost'
+
+        # Auto-detect Render internal URLs (e.g. dpg-xxxxxx-a) used outside Render private network
+        if host.startswith('dpg-') and '.' not in host:
+            render_regions = [
+                'oregon-postgres.render.com',
+                'frankfurt-postgres.render.com',
+                'ohio-postgres.render.com',
+                'singapore-postgres.render.com',
+                'virginia-postgres.render.com',
+            ]
+            resolved_host = None
+            for region in render_regions:
+                candidate = f"{host}.{region}"
+                try:
+                    socket.gethostbyname(candidate)
+                    resolved_host = candidate
+                    break
+                except Exception:
+                    continue
+            host = resolved_host or f"{host}.oregon-postgres.render.com"
+
+        # Determine SSL mode: default to require for remote / cloud hosts
+        query_params = urllib.parse.parse_qs(parsed.query)
+        sslmode = query_params.get('sslmode', [None])[0]
+        if not sslmode and ('render.com' in host or host.startswith('dpg-') or host not in ('localhost', '127.0.0.1')):
+            sslmode = 'require'
+
+        # Health/connectivity check for development resilience
+        is_dev = DEBUG or os.environ.get('DJANGO_SETTINGS_MODULE', '').endswith('.local')
+        if is_dev:
+            try:
+                socket.gethostbyname(host)
+            except Exception as exc:
+                print(f"[EduPredict Database] WARNING: Could not resolve database host '{host}' ({exc}). Falling back to local SQLite.")
+                return {
+                    'ENGINE': 'django.db.backends.sqlite3',
+                    'NAME': BASE_DIR / 'db.sqlite3',
+                }
+
+        db_config = {
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': parsed.path.lstrip('/'),
             'USER': urllib.parse.unquote(parsed.username or ''),
             'PASSWORD': urllib.parse.unquote(parsed.password or ''),
-            'HOST': parsed.hostname or 'localhost',
+            'HOST': host,
             'PORT': parsed.port or 5432,
             'CONN_MAX_AGE': 600,
         }
+        if sslmode:
+            db_config['OPTIONS'] = {'sslmode': sslmode}
+
+        return db_config
 
     # Fallback to SQLite
     return {

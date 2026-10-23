@@ -18,5 +18,8 @@ fi
 echo "Compiling Tailwind CSS..."
 ./bin/tailwindcss -i static/css/input.css -o static/css/output.css
 
+echo "Ensuring database schema is up-to-date..."
+python3 manage.py migrate --noinput
+
 echo "Starting Django development server on 0.0.0.0:3000..."
 exec python3 manage.py runserver 0.0.0.0:3000
