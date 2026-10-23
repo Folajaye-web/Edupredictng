@@ -28,21 +28,28 @@ env_allowed_hosts = [
     if host.strip()
 ]
 ALLOWED_HOSTS = list(dict.fromkeys([
+    '*',
     'localhost',
     '127.0.0.1',
     '0.0.0.0',
     '.run.app',
+    '.onrender.com',
+    '.aistudio.google',
     'testserver',
 ] + env_allowed_hosts))
-if DEBUG or '*' in env_allowed_hosts or not env_allowed_hosts:
-    if '*' not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append('*')
+
+# Support SSL termination when hosted behind Cloud Run / GFE reverse proxy
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # CSRF Trusted Origins (needed for Cloud Run & AI Studio preview domains)
 CSRF_TRUSTED_ORIGINS = [
     'https://*.run.app',
+    'https://*.onrender.com',
+    'https://*.aistudio.google',
+    'https://*.google.com',
     'http://localhost:3000',
     'http://127.0.0.1:3000',
+    'http://0.0.0.0:3000',
 ]
 app_url = os.environ.get('APP_URL')
 if app_url and app_url.startswith(('http://', 'https://')):
