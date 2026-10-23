@@ -4,48 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}EduPredict - School Performance Management{% endblock %}</title>
-    <meta name="description" content="Production-oriented multi-school academic performance management system.">
+    <meta name="description" content="EduPredict - Nigeria's Education Intelligence Platform. Multi-school academic performance, continuous assessments, and results governance.">
     
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <!-- Compiled Tailwind CSS -->
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
     
-    <!-- Custom styling fallback -->
     <style>
         [x-cloak] { display: none !important; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="flex flex-col min-h-full text-slate-800 bg-slate-50 antialiased selection:bg-indigo-500 selection:text-white">
+<body class="flex flex-col min-h-full text-slate-800 bg-slate-50 antialiased selection:bg-emerald-600 selection:text-white">
 
     <!-- Primary Top Navigation Bar -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
+            <div class="flex items-center justify-between h-20">
                 
-                <!-- Brand Logo & Title -->
+                <!-- Brand Logo & Tagline -->
                 <div class="flex items-center gap-3">
-                    <a href="{% url 'core:home' %}" class="flex items-center gap-2.5 group">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-700 to-indigo-500 text-white flex items-center justify-center font-bold text-lg shadow-sm group-hover:scale-105 transition-transform">
-                            EP
-                        </div>
-                        <div>
-                            <span class="text-xl font-bold tracking-tight text-slate-900 group-hover:text-indigo-600 transition-colors">EduPredict</span>
-                            <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">v1.0</span>
-                            <p class="text-xs text-slate-500 hidden md:block">School Performance Management System</p>
-                        </div>
+                    <a href="{% url 'core:home' %}" class="flex items-center gap-3 group" aria-label="EduPredict Home">
+                        <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-11 sm:h-12 w-auto object-contain">
                     </a>
                 </div>
 
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden md:flex items-center gap-6">
-                    <a href="{% url 'core:home' %}" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
+                <!-- Desktop Middle Brand Tagline -->
+                <div class="hidden xl:flex items-center text-xs font-semibold text-slate-500 tracking-wider">
+                    <span>Data-Driven Education</span>
+                    <span class="mx-3 text-slate-300">|</span>
+                    <span>Better Decisions</span>
+                    <span class="mx-3 text-slate-300">|</span>
+                    <span>Greater Success</span>
+                </div>
+
+                <!-- Desktop Navigation Links & Actions -->
+                <nav class="hidden md:flex items-center gap-5">
+                    <a href="{% url 'core:home' %}" class="text-sm font-semibold text-slate-700 hover:text-emerald-700 transition-colors">
                         Overview
                     </a>
                     
                     {% if user.is_authenticated %}
-                        <a href="{% url 'schools:dashboard_dispatch' %}" class="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200/80 transition-colors">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <a href="{% url 'schools:dashboard_dispatch' %}" class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-2 rounded-xl border border-emerald-200 transition-colors shadow-2xs">
+                            <svg class="w-4 h-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                             </svg>
                             My Dashboard
@@ -55,58 +62,47 @@
                                 My Report Card
                             </a>
                         {% elif request.active_membership.role in 'SCHOOL_OWNER,TEACHER' %}
-                            <a href="{% url 'grading:submissions' %}" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
+                            <a href="{% url 'grading:submissions' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
                                 Results & Approvals
                             </a>
-                            <a href="{% url 'grading:analytics' %}" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
+                            <a href="{% url 'grading:analytics' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
                                 Analytics
                             </a>
                         {% endif %}
-                        <a href="{% url 'accounts:profile' %}" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
+                        <a href="{% url 'accounts:profile' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
                             Account Profile
                         </a>
                         {% if user.is_staff %}
-                            <a href="/admin/" target="_blank" class="text-sm font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-md border border-amber-200 transition-colors">
+                            <a href="/admin/" target="_blank" class="text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 rounded-lg border border-amber-200 transition-colors">
                                 Django Admin
                             </a>
                         {% endif %}
-                    {% else %}
-                        <a href="{% url 'schools:register' %}" class="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors">
-                            Register School
-                        </a>
-                    {% endif %}
-                </nav>
-
-                <!-- Auth Buttons / User State -->
-                <div class="hidden md:flex items-center gap-3">
-                    {% if user.is_authenticated %}
                         <div class="flex items-center gap-3 pl-3 border-l border-slate-200">
                             <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2 group">
-                                <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-semibold group-hover:ring-2 group-hover:ring-indigo-500 transition">
+                                <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-300 text-slate-700 flex items-center justify-center text-xs font-bold group-hover:ring-2 group-hover:ring-emerald-500 transition">
                                     {{ user.first_name|default:user.email|slice:":1"|upper }}
                                 </div>
                                 <div class="text-left">
-                                    <div class="text-xs font-semibold text-slate-900 group-hover:text-indigo-600 transition">{{ user.get_full_name|default:user.email }}</div>
-                                    <div class="text-[10px] text-slate-500">{{ user.email }}</div>
+                                    <div class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition truncate max-w-[120px]">{{ user.get_full_name|default:user.email }}</div>
                                 </div>
                             </a>
-                            <a href="{% url 'accounts:logout' %}" class="text-xs font-medium text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg border border-rose-200 transition">
+                            <a href="{% url 'accounts:logout' %}" class="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg border border-rose-200 transition">
                                 Sign Out
                             </a>
                         </div>
                     {% else %}
-                        <a href="{% url 'schools:register' %}" class="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition">
+                        <a href="{% url 'schools:register' %}" class="inline-flex items-center justify-center px-4 py-2 text-xs font-bold text-slate-800 hover:text-emerald-800 bg-slate-100 hover:bg-slate-200/80 rounded-xl border border-slate-200 transition">
                             Register School
                         </a>
-                        <a href="{% url 'accounts:login' %}" class="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
+                        <a href="{% url 'accounts:login' %}" class="inline-flex items-center justify-center px-5 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition hover:shadow-md">
                             Sign In
                         </a>
                     {% endif %}
-                </div>
+                </nav>
 
                 <!-- Mobile Menu Button -->
                 <div class="flex md:hidden items-center">
-                    <button type="button" id="mobile-menu-btn" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="Toggle Navigation">
+                    <button type="button" id="mobile-menu-btn" class="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-hidden focus:ring-2 focus:ring-emerald-500" aria-label="Toggle Navigation">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
@@ -117,45 +113,45 @@
         </div>
 
         <!-- Mobile Collapsible Menu -->
-        <div id="mobile-menu" class="hidden md:hidden border-b border-slate-200 bg-white px-4 pt-2 pb-4 space-y-2">
-            <a href="{% url 'core:home' %}" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-100">
+        <div id="mobile-menu" class="hidden md:hidden border-b border-slate-200 bg-white px-4 pt-3 pb-5 space-y-2">
+            <a href="{% url 'core:home' %}" class="block px-3 py-2 rounded-lg text-base font-semibold text-slate-800 hover:bg-slate-50">
                 Overview
             </a>
             {% if user.is_authenticated %}
-                <a href="{% url 'schools:dashboard_dispatch' %}" class="block px-3 py-2 rounded-md text-base font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100">
+                <a href="{% url 'schools:dashboard_dispatch' %}" class="block px-3 py-2 rounded-lg text-base font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100">
                     My Dashboard
                 </a>
                 {% if request.active_membership.role == 'STUDENT' %}
-                    <a href="{% url 'grading:student_results' %}" class="block px-3 py-2 rounded-md text-base font-semibold text-sky-700 hover:bg-sky-50">
+                    <a href="{% url 'grading:student_results' %}" class="block px-3 py-2 rounded-lg text-base font-semibold text-sky-700 hover:bg-sky-50">
                         My Report Card
                     </a>
                 {% elif request.active_membership.role in 'SCHOOL_OWNER,TEACHER' %}
-                    <a href="{% url 'grading:submissions' %}" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-100">
+                    <a href="{% url 'grading:submissions' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
                         Results & Approvals
                     </a>
-                    <a href="{% url 'grading:analytics' %}" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-100">
+                    <a href="{% url 'grading:analytics' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
                         Performance Analytics
                     </a>
                 {% endif %}
-                <a href="{% url 'accounts:profile' %}" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-slate-100">
+                <a href="{% url 'accounts:profile' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
                     My Profile ({{ user.email }})
                 </a>
                 {% if user.is_staff %}
-                    <a href="/admin/" class="block px-3 py-2 rounded-md text-base font-medium text-amber-700 hover:bg-amber-50">
+                    <a href="/admin/" class="block px-3 py-2 rounded-lg text-base font-medium text-amber-700 hover:bg-amber-50">
                         Django Admin Site
                     </a>
                 {% endif %}
                 <div class="pt-2 border-t border-slate-100">
-                    <a href="{% url 'accounts:logout' %}" class="block w-full text-center px-4 py-2 text-sm font-medium text-rose-600 bg-rose-50 rounded-lg border border-rose-200">
+                    <a href="{% url 'accounts:logout' %}" class="block w-full text-center px-4 py-2.5 text-sm font-semibold text-rose-600 bg-rose-50 rounded-xl border border-rose-200">
                         Sign Out
                     </a>
                 </div>
             {% else %}
-                <a href="{% url 'schools:register' %}" class="block px-3 py-2 rounded-md text-base font-medium text-indigo-700 hover:bg-indigo-50">
+                <a href="{% url 'schools:register' %}" class="block px-3 py-2.5 rounded-lg text-base font-semibold text-slate-800 hover:bg-slate-50">
                     Register School
                 </a>
                 <div class="pt-2 border-t border-slate-100">
-                    <a href="{% url 'accounts:login' %}" class="block w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-lg shadow">
+                    <a href="{% url 'accounts:login' %}" class="block w-full text-center px-4 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs">
                         Sign In
                     </a>
                 </div>
@@ -182,26 +178,80 @@
         {% endif %}
     </div>
 
-    <!-- Main Content Container -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        {% block content %}{% endblock %}
+    <!-- Main Content Container with full_content block support -->
+    <main class="flex-1 w-full">
+        {% block full_content %}
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                {% block content %}{% endblock %}
+            </div>
+        {% endblock %}
     </main>
 
     <!-- Global Footer -->
-    <footer class="mt-auto bg-white border-t border-slate-200 py-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <div class="flex items-center gap-2">
-                <span class="font-bold text-slate-800">EduPredict</span>
-                <span>&bull;</span>
-                <span>Production Academic Performance Management</span>
+    <footer class="mt-auto bg-[#0a192f] text-slate-300 border-t border-slate-800 pt-12 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-slate-800">
+                
+                <!-- Col 1: Brand & Mission -->
+                <div class="md:col-span-2 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-10 w-auto bg-white p-1 rounded-lg">
+                    </div>
+                    <p class="text-sm text-slate-400 max-w-md leading-relaxed">
+                        Nigeria's dedicated academic performance management platform. Providing primary and secondary schools with verifiable continuous assessments, attendance weighting, and institutional results governance.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400 pt-2">
+                        <span class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                            Secure & Private
+                        </span>
+                        <span class="text-slate-600">&bull;</span>
+                        <span class="inline-flex items-center gap-1.5 text-sky-400 font-medium">
+                            Built for Nigeria
+                        </span>
+                        <span class="text-slate-600">&bull;</span>
+                        <span class="inline-flex items-center gap-1.5 text-amber-400 font-medium">
+                            Isolated School Tenants
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Col 2: Dashboards -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Role Portals</h3>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">Student Portal</a></li>
+                        <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">Teacher Dashboard</a></li>
+                        <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">School Owner Portal</a></li>
+                        <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">Super Admin Dashboard</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Quick Navigation -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Get Started</h3>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li><a href="{% url 'schools:register' %}" class="hover:text-emerald-400 transition-colors">Register Your School</a></li>
+                        <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">Account Sign In</a></li>
+                        <li><a href="{% url 'core:home' %}#benefits" class="hover:text-emerald-400 transition-colors">Platform Benefits</a></li>
+                        <li><a href="{% url 'core:home' %}#classrooms" class="hover:text-emerald-400 transition-colors">Classroom Experience</a></li>
+                    </ul>
+                </div>
+
             </div>
-            <div class="flex flex-wrap items-center gap-4 text-slate-400">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[11px]">
-                    Django 5.2 + PostgreSQL Architecture
-                </span>
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[11px]">
-                    Tailwind CSS (Standalone)
-                </span>
+
+            <!-- Bottom Sub-Footer -->
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <div>
+                    &copy; 2026 EduPredict &bull; Smarter Insights. Brighter Futures. All rights reserved.
+                </div>
+                <div class="flex items-center gap-3 font-mono text-[11px] text-slate-400">
+                    <span>Django 5.2 + PostgreSQL</span>
+                    <span>&bull;</span>
+                    <span>Production Architecture</span>
+                </div>
             </div>
         </div>
     </footer>

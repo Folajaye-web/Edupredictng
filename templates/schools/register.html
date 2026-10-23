@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Register Your School - EduPredict{% endblock %}
 
@@ -7,12 +8,12 @@
 
     <!-- Header -->
     <div class="text-center mb-8">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-2xl shadow-md mb-3">
-            EP
+        <div class="flex justify-center mb-4">
+            <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-11 w-auto">
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Register Your School</h1>
         <p class="text-sm text-slate-500 mt-1 max-w-lg mx-auto">
-            Create an independent institutional domain on EduPredict. Manage staff, students, and academic workflows with complete data isolation.
+            Create an independent institutional workspace on EduPredict. Manage staff, students, and academic workflows with complete data isolation.
         </p>
     </div>
 
@@ -38,7 +39,7 @@
             <!-- SECTION 1: INSTITUTION DETAILS -->
             <div class="space-y-4">
                 <div class="pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">1</span>
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">1</span>
                     <h2 class="text-base font-bold text-slate-900">School Profile Details</h2>
                 </div>
 
@@ -93,7 +94,7 @@
             <!-- SECTION 2: OWNER ACCOUNT DETAILS -->
             <div class="space-y-4">
                 <div class="pb-2 border-b border-slate-100 flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">2</span>
+                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">2</span>
                     <h2 class="text-base font-bold text-slate-900">School Owner Account (Primary Administrator)</h2>
                 </div>
 
@@ -154,9 +155,9 @@
             <!-- Submit Section -->
             <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <p class="text-xs text-slate-500">
-                    Already registered? <a href="{% url 'accounts:login' %}" class="text-indigo-600 font-semibold hover:underline">Sign in here</a>
+                    Already registered? <a href="{% url 'accounts:login' %}" class="text-emerald-700 font-bold hover:underline">Sign in here</a>
                 </p>
-                <button type="submit" class="px-6 py-3 rounded-xl font-bold text-sm text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+                <button type="submit" class="px-6 py-3 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
                     Complete School Registration &rarr;
                 </button>
             </div>

@@ -1,54 +1,523 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}EduPredict - Multi-School Performance Management System{% endblock %}
+{% block title %}EduPredict - Empowering Every Learner with Data-Driven Insights{% endblock %}
 
-{% block content %}
-<div class="space-y-10 py-4">
+{% block full_content %}
+<!-- HERO SECTION: Guided by EduPredict Classroom Reference Image -->
+<section class="relative bg-[#07172c] overflow-hidden text-white">
 
-    <!-- Hero Section -->
-    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white p-8 sm:p-12 shadow-xl">
-        <div class="relative z-10 max-w-3xl space-y-4">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-indigo-200 border border-white/15 text-xs font-semibold tracking-wide">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Phase 1 Foundation Deployed & Active
-            </div>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
-                Multi-School Academic Performance & Results System
-            </h1>
-            <p class="text-sm sm:text-base text-indigo-100/90 leading-relaxed max-w-2xl">
-                EduPredict delivers institutional academic governance, verified continuous assessment calculations, attendance weighting, and multi-tier approval workflows across four strictly isolated dashboards.
-            </p>
-            <div class="pt-4 flex flex-wrap items-center gap-4">
-                {% if user.is_authenticated %}
-                    <a href="{% url 'accounts:profile' %}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold bg-white text-indigo-900 hover:bg-indigo-50 shadow-md transition">
-                        View User Profile ({{ user.email }})
-                    </a>
-                    <a href="{% url 'accounts:logout' %}" class="inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold bg-indigo-800/80 hover:bg-indigo-700 text-white border border-indigo-700 transition">
-                        Sign Out
-                    </a>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}" class="inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-bold bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg transition">
-                        Sign In to Dashboard &rarr;
-                    </a>
-                {% endif %}
-            </div>
-        </div>
-        
-        <!-- Background subtle decorative pattern -->
-        <div class="absolute -right-12 -bottom-12 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- Background Classroom Image Container with High-Legibility Scrim -->
+    <div class="absolute inset-0 z-0">
+        <img 
+            src="{% static 'images/hero_classroom.jpg' %}" 
+            alt="Nigerian teacher engaging with smiling students in a vibrant classroom" 
+            class="w-full h-full object-cover object-center filter brightness-95"
+            loading="eager"
+        >
+        <!-- Directional Overlay Scrim to ensure WCAG AAA contrast for text on the left while keeping teacher and students clear -->
+        <div class="absolute inset-0 bg-gradient-to-r from-[#07172c]/95 via-[#07172c]/85 md:via-[#07172c]/70 to-[#07172c]/35"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#07172c] via-transparent to-transparent"></div>
     </div>
 
-    <!-- The Four Dashboards Architecture Grid -->
-    <div>
-        <div class="mb-6">
-            <h2 class="text-xl font-bold tracking-tight text-slate-900">The Four Role-Isolated Dashboards</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1">Each role is enforced by server-side querysets, model-level rules, and explicit state workflows</p>
+    <!-- Hero Content Container -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-20 lg:pb-28">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            
+            <!-- LEFT COLUMN: Headline, Mission, CTA & 4 Quick Badges (lg:col-span-7) -->
+            <div class="lg:col-span-7 space-y-6 sm:space-y-7">
+                
+                <!-- Nigerian Platform Badge -->
+                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/20 text-xs font-semibold tracking-wide text-white shadow-sm">
+                    <span class="text-base leading-none">🇳🇬</span>
+                    <span>Nigeria's Education Intelligence Platform</span>
+                </div>
+
+                <!-- Main Headline -->
+                <h1 class="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight leading-[1.12] text-white">
+                    Empowering <br>
+                    <span class="text-emerald-400">Every Learner</span> <br>
+                    with Data-Driven Insights
+                </h1>
+
+                <!-- Supporting Description -->
+                <p class="text-sm sm:text-base lg:text-lg text-slate-200/90 leading-relaxed max-w-2xl font-normal">
+                    EduPredict helps schools, teachers and administrators understand student performance, monitor attendance, identify learners needing support, and make informed academic decisions.
+                </p>
+
+                <!-- Primary CTAs -->
+                <div class="pt-2 flex flex-wrap items-center gap-4">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'schools:dashboard_dispatch' %}" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg hover:shadow-emerald-900/40 transition">
+                            <span>Go to My Dashboard</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </a>
+                        <a href="{% url 'accounts:profile' %}" class="inline-flex items-center justify-center px-5 py-3.5 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/25 backdrop-blur-sm transition">
+                            View Profile ({{ user.email }})
+                        </a>
+                    {% else %}
+                        <a href="{% url 'schools:register' %}" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg hover:shadow-emerald-900/40 transition">
+                            <span>Get Started</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </a>
+                        <a href="{% url 'accounts:login' %}" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/25 backdrop-blur-sm transition">
+                            Sign In to Portal
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Four Feature Badges Strip (Directly matching the Reference Image) -->
+                <div class="pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-xl">
+                    
+                    <!-- 1: Performance Analytics -->
+                    <div class="flex items-center sm:flex-col sm:items-start gap-3 p-2.5 rounded-xl bg-slate-900/50 backdrop-blur-md border border-white/10">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/30">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-bold text-white leading-tight">Performance</span>
+                            <span class="block text-[11px] text-slate-300">Analytics</span>
+                        </div>
+                    </div>
+
+                    <!-- 2: Early Warning -->
+                    <div class="flex items-center sm:flex-col sm:items-start gap-3 p-2.5 rounded-xl bg-slate-900/50 backdrop-blur-md border border-white/10">
+                        <div class="w-9 h-9 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/30">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-bold text-white leading-tight">Early Academic</span>
+                            <span class="block text-[11px] text-slate-300">Support</span>
+                        </div>
+                    </div>
+
+                    <!-- 3: Smart Interventions -->
+                    <div class="flex items-center sm:flex-col sm:items-start gap-3 p-2.5 rounded-xl bg-slate-900/50 backdrop-blur-md border border-white/10">
+                        <div class="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0 border border-purple-500/30">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-bold text-white leading-tight">Better</span>
+                            <span class="block text-[11px] text-slate-300">Interventions</span>
+                        </div>
+                    </div>
+
+                    <!-- 4: Better Outcomes -->
+                    <div class="flex items-center sm:flex-col sm:items-start gap-3 p-2.5 rounded-xl bg-slate-900/50 backdrop-blur-md border border-white/10">
+                        <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/30">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="block text-xs font-bold text-white leading-tight">Improved</span>
+                            <span class="block text-[11px] text-slate-300">Outcomes</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Floating Interactive Sign-in / Welcome Card (lg:col-span-5) -->
+            <div class="lg:col-span-5">
+                <div class="bg-white rounded-3xl p-7 sm:p-9 shadow-2xl text-slate-800 border border-slate-100 max-w-md mx-auto lg:ml-auto">
+                    
+                    {% if user.is_authenticated %}
+                        <!-- Authenticated User Quick Access Card -->
+                        <div class="space-y-6">
+                            <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+                                <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-9 w-auto">
+                            </div>
+                            <div>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                    {{ request.active_membership.role|default:"Active User" }}
+                                </span>
+                                <h3 class="text-xl font-extrabold text-slate-900 mt-2">Welcome Back!</h3>
+                                <p class="text-xs text-slate-500 mt-1">Signed in as <strong class="text-slate-800">{{ user.email }}</strong></p>
+                            </div>
+                            <div class="space-y-3 pt-2">
+                                <a href="{% url 'schools:dashboard_dispatch' %}" class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+                                    <span>Open My Dashboard</span>
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                    </svg>
+                                </a>
+                                <a href="{% url 'accounts:profile' %}" class="w-full flex items-center justify-center py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                                    Manage Profile & Preferences
+                                </a>
+                                <a href="{% url 'accounts:logout' %}" class="w-full flex items-center justify-center py-2.5 px-4 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+                                    Sign Out
+                                </a>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Sign In Card (Directly Guided by the Reference Mockup) -->
+                        <div>
+                            <div class="flex items-center justify-center mb-5">
+                                <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict" class="h-10 w-auto">
+                            </div>
+                            
+                            <div class="text-center mb-6">
+                                <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Welcome Back</h2>
+                                <p class="text-xs text-slate-500 mt-1">Sign in to your account to continue</p>
+                            </div>
+
+                            <form method="post" action="{% url 'accounts:login' %}" class="space-y-4" novalidate>
+                                {% csrf_token %}
+
+                                <!-- Email / Username Input -->
+                                <div>
+                                    <label for="id_hero_email" class="sr-only">Email Address</label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                                            </svg>
+                                        </div>
+                                        <input 
+                                            type="email" 
+                                            name="email" 
+                                            id="id_hero_email" 
+                                            required 
+                                            placeholder="Username or Email" 
+                                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition placeholder:text-slate-400"
+                                        >
+                                    </div>
+                                </div>
+
+                                <!-- Password Input -->
+                                <div>
+                                    <label for="id_hero_password" class="sr-only">Password</label>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                            </svg>
+                                        </div>
+                                        <input 
+                                            type="password" 
+                                            name="password" 
+                                            id="id_hero_password" 
+                                            required 
+                                            placeholder="Password" 
+                                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition placeholder:text-slate-400"
+                                        >
+                                    </div>
+                                </div>
+
+                                <!-- Remember Me & Help -->
+                                <div class="flex items-center justify-between text-xs pt-1">
+                                    <label class="flex items-center gap-2 cursor-pointer select-none text-slate-600">
+                                        <input type="checkbox" name="remember_me" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4">
+                                        <span>Remember me</span>
+                                    </label>
+                                    <a href="{% url 'accounts:login' %}" class="text-emerald-700 hover:text-emerald-800 font-semibold">
+                                        Forgot password?
+                                    </a>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 shadow-md transition">
+                                    <span>Sign In</span>
+                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </button>
+                            </form>
+
+                            <!-- Registration Prompt Link -->
+                            <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+                                <span>Don't have an account?</span>
+                                <a href="{% url 'schools:register' %}" class="text-emerald-700 font-bold hover:underline ml-1">
+                                    Register your school
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Green Wave SVG Divider -->
+    <div class="relative w-full overflow-hidden leading-none z-10 -mb-1">
+        <svg class="relative block w-full h-8 sm:h-12 text-[#059669]" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,0 C150,90 350,-40 500,45 C650,130 900,10 1200,60 L1200,120 L0,120 Z" fill="#059669"></path>
+        </svg>
+    </div>
+
+    <!-- Navy Trust Bar (Directly from Reference Image) -->
+    <div class="relative z-10 bg-[#051a33] text-white py-6 border-t-2 border-emerald-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 divide-y md:divide-y-0 md:divide-x divide-slate-800">
+                
+                <!-- 1: Secure & Reliable -->
+                <div class="flex items-center gap-4 pt-4 md:pt-0">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 text-emerald-400 flex items-center justify-center shrink-0 border border-white/15">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Secure & Reliable</h4>
+                        <p class="text-xs text-slate-300 mt-0.5">Your data is protected and private.</p>
+                    </div>
+                </div>
+
+                <!-- 2: Built for Nigeria -->
+                <div class="flex items-center gap-4 pt-4 md:pt-0 md:pl-8">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 text-sky-400 flex items-center justify-center shrink-0 border border-white/15">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Built for Nigeria</h4>
+                        <p class="text-xs text-slate-300 mt-0.5">Designed for our unique education system.</p>
+                    </div>
+                </div>
+
+                <!-- 3: For a Brighter Future -->
+                <div class="flex items-center gap-4 pt-4 md:pt-0 md:pl-8">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 text-amber-400 flex items-center justify-center shrink-0 border border-white/15">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">For a Brighter Future</h4>
+                        <p class="text-xs text-slate-300 mt-0.5">Better learning. Stronger communities.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<!-- SECTION C: Four Core Benefits Section -->
+<section id="benefits" class="py-16 sm:py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Platform Capabilities</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-2">
+                Empowering Schools with Evidence-Informed Tools
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+                EduPredict standardizes continuous assessments, Attendance weighting, and institutional approvals into a reliable workflow.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            
+            <!-- Card 1: Performance Analytics -->
+            <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between group">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">1. Performance Analytics</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
+                        Understand student, subject, class, and school performance across terms with continuous assessment calculations.
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                    <span>Term-by-term averages</span>
+                    <span>&bull;</span>
+                    <span>Subject breakdowns</span>
+                </div>
+            </div>
+
+            <!-- Card 2: Early Academic Support -->
+            <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between group">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">2. Early Academic Support</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
+                        Identify students who may need additional academic attention using the application's existing assessment functionality.
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-sky-700">
+                    <span>Missing score detection</span>
+                    <span>&bull;</span>
+                    <span>Attendance alerts</span>
+                </div>
+            </div>
+
+            <!-- Card 3: Better Interventions -->
+            <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between group">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">3. Better Interventions</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
+                        Support informed teacher recommendations and structured academic follow-up before final examinations.
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-purple-700">
+                    <span>Teacher feedback logs</span>
+                    <span>&bull;</span>
+                    <span>Controlled resubmissions</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Improved Outcomes -->
+            <div class="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between group">
+                <div>
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-5 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">4. Improved Outcomes</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
+                        Help schools make evidence-informed decisions to support learning and foster community trust.
+                    </p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center gap-1.5 text-xs font-semibold text-amber-700">
+                    <span>Verified report cards</span>
+                    <span>&bull;</span>
+                    <span>Tamper-proof history</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- SECTION D: Authentic Classroom Learning in Action -->
+<section id="classrooms" class="py-16 sm:py-24 bg-white border-y border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
+            <div class="max-w-2xl">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Classrooms in Action</span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-2">
+                    Authentic Learning, Inspiring Every Student
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-3">
+                    Capturing the heart of Nigerian education: dedicated teachers mentoring engaged students who are eager to read, write, and succeed.
+                </p>
+            </div>
+            <a href="{% url 'schools:register' %}" class="inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-4 py-2.5 rounded-xl border border-emerald-200 transition shrink-0">
+                <span>Join Progressive Schools</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+            </a>
+        </div>
+
+        <!-- 3-Photo Feature Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <!-- Photo 1: Teacher Mentorship -->
+            <div class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition">
+                <div class="relative h-64 sm:h-72 overflow-hidden bg-slate-200">
+                    <img 
+                        src="{% static 'images/teacher_mentorship.jpg' %}" 
+                        alt="Nigerian teacher smiling and mentoring a primary student in classroom" 
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+                    <span class="absolute bottom-3 left-4 text-xs font-bold text-white tracking-wide">Teacher Mentorship</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-base font-bold text-slate-900">Individual Academic Guidance</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Dedicated educators taking the time to review assignments, guide individual questions, and build student confidence.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Photo 2: Students Collaborating -->
+            <div class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition">
+                <div class="relative h-64 sm:h-72 overflow-hidden bg-slate-200">
+                    <img 
+                        src="{% static 'images/students_collaborating.jpg' %}" 
+                        alt="Students writing and learning together in blue uniforms" 
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+                    <span class="absolute bottom-3 left-4 text-xs font-bold text-white tracking-wide">Active Classwork</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-base font-bold text-slate-900">Focused Classroom Collaboration</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Students actively writing, taking notes, and participating in continuous assessment tasks in an encouraging atmosphere.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Photo 3: Student Participating -->
+            <div class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition">
+                <div class="relative h-64 sm:h-72 overflow-hidden bg-slate-200">
+                    <img 
+                        src="{% static 'images/student_participating.jpg' %}" 
+                        alt="Smiling Nigerian schoolgirl participating happily in lesson" 
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        loading="lazy"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+                    <span class="absolute bottom-3 left-4 text-xs font-bold text-white tracking-wide">Joyful Learners</span>
+                </div>
+                <div class="p-6">
+                    <h3 class="text-base font-bold text-slate-900">Encouraging Environment</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                        Nurturing curiosity and personal achievement, ensuring every student has the encouragement to reach their potential.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- SECTION E: The Four Role-Isolated Dashboards Architecture -->
+<section id="dashboards" class="py-16 sm:py-20 bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="mb-10 sm:mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Governance & Multi-Tenancy</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-1">
+                The Four Role-Isolated Dashboards
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Strict server-side querysets and workflow rules ensure every user accesses only authorized records.
+            </p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             
             <!-- Dashboard A: Student -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                 <div>
                     <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center mb-4">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -56,29 +525,29 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                         </svg>
                     </div>
-                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-100 text-sky-800 uppercase tracking-wider">Dashboard A</span>
+                    <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-sky-100 text-sky-800 uppercase tracking-wider">Dashboard A</span>
                     <h3 class="text-base font-bold text-slate-900 mt-2">Student Dashboard</h3>
                     <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                        Strictly isolated view of verified and published results, lesson attendance logs, pre-exam performance baselines, and individual recommendations.
+                        Strictly isolated view of verified and published results, lesson attendance logs, and report card downloads.
                     </p>
                 </div>
                 <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] font-medium text-slate-400">
-                    Strict publication firewall
+                    Publication firewall
                 </div>
             </div>
 
             <!-- Dashboard B: Teacher -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                 <div>
                     <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center mb-4">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
                     </div>
-                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800 uppercase tracking-wider">Dashboard B</span>
+                    <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wider">Dashboard B</span>
                     <h3 class="text-base font-bold text-slate-900 mt-2">Teacher Dashboard</h3>
                     <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                        Score entry for continuous assessments and examinations, daily attendance register, performance notes, and formal result submission to the owner.
+                        Score entry for continuous assessments and examinations, daily attendance registers, and formal result submissions.
                     </p>
                 </div>
                 <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] font-medium text-slate-400">
@@ -87,17 +556,17 @@
             </div>
 
             <!-- Dashboard C: School Owner -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                 <div>
                     <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center mb-4">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                         </svg>
                     </div>
-                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-100 text-indigo-800 uppercase tracking-wider">Dashboard C</span>
+                    <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-indigo-100 text-indigo-800 uppercase tracking-wider">Dashboard C</span>
                     <h3 class="text-base font-bold text-slate-900 mt-2">School Owner Dashboard</h3>
                     <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                        Curriculum structure, 20%/30% CA configuration, attendance weighting toggle, result approval or rejection with reasons, publishing, and audit logs.
+                        Curriculum structure, 20%/30% CA configuration, result approval or rejection with reason, publishing, and audit logs.
                     </p>
                 </div>
                 <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] font-medium text-slate-400">
@@ -106,17 +575,17 @@
             </div>
 
             <!-- Dashboard D: Super Admin -->
-            <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between">
                 <div>
                     <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center mb-4">
                         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                         </svg>
                     </div>
-                    <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-100 text-purple-800 uppercase tracking-wider">Dashboard D</span>
+                    <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-purple-100 text-purple-800 uppercase tracking-wider">Dashboard D</span>
                     <h3 class="text-base font-bold text-slate-900 mt-2">Super Admin Dashboard</h3>
                     <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-                        Platform-level tenant registration, subscription tracking, payment verification, and school access controls without invading student privacy.
+                        Platform-level tenant registration, school access controls, and administrative management.
                     </p>
                 </div>
                 <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] font-medium text-slate-400">
@@ -125,32 +594,34 @@
             </div>
 
         </div>
-    </div>
 
-    <!-- Phase 1 Verification Cards -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8">
-        <h2 class="text-lg font-bold text-slate-900 mb-4">Foundation Architecture Specifications</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span class="font-bold text-slate-900 block mb-1">Custom User Model</span>
-                <p class="text-slate-600 leading-relaxed">
-                    Inherits <code class="font-mono text-indigo-600">AbstractBaseUser</code> and <code class="font-mono text-indigo-600">PermissionsMixin</code> with email as unique identifier, normalized and validated before first DB migration.
-                </p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span class="font-bold text-slate-900 block mb-1">Zero Node.js Backend</span>
-                <p class="text-slate-600 leading-relaxed">
-                    Styles are generated using the verified standalone Tailwind CLI binary (<code class="font-mono text-indigo-600">bin/tailwindcss</code>), keeping the server pure Python and Django.
-                </p>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span class="font-bold text-slate-900 block mb-1">Multi-Environment Database</span>
-                <p class="text-slate-600 leading-relaxed">
-                    Dynamic URI parser supports SQLite for rapid unit testing and full PostgreSQL connectivity via <code class="font-mono text-indigo-600">psycopg2-binary</code>.
-                </p>
-            </div>
+    </div>
+</section>
+
+<!-- SECTION F: Institutional Call to Action -->
+<section class="py-16 sm:py-20 bg-gradient-to-br from-[#061c36] via-[#092b52] to-[#041528] text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-semibold">
+            <span>🇳🇬</span>
+            <span>Tailored for Primary & Secondary Schools in Nigeria</span>
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Ready to Transform Your School's Academic Management?
+        </h2>
+        <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+            Create an independent institutional workspace on EduPredict today. Empower your teachers with structured score recording and give parents complete transparency.
+        </p>
+        <div class="pt-4 flex flex-wrap items-center justify-center gap-4">
+            <a href="{% url 'schools:register' %}" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-900 shadow-xl transition">
+                <span>Register Your School</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+            </a>
+            <a href="{% url 'accounts:login' %}" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition">
+                Sign In to Existing Account
+            </a>
         </div>
     </div>
-
-</div>
+</section>
 {% endblock %}

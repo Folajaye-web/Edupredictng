@@ -1,97 +1,227 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Sign In - EduPredict{% endblock %}
 
-{% block content %}
-<div class="max-w-md mx-auto my-8 sm:my-12">
-    
-    <!-- Header -->
-    <div class="text-center mb-8">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-2xl shadow-md mb-3">
-            EP
-        </div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sign in to EduPredict</h1>
-        <p class="text-sm text-slate-500 mt-1">Multi-school academic performance & results portal</p>
+{% block full_content %}
+<div class="min-h-[calc(100vh-5rem)] relative bg-[#07172c] flex items-center justify-center p-4 sm:p-6 lg:p-12 overflow-hidden">
+
+    <!-- Background Classroom Image with Scrim -->
+    <div class="absolute inset-0 z-0">
+        <img 
+            src="{% static 'images/hero_classroom.jpg' %}" 
+            alt="Classroom learning background" 
+            class="w-full h-full object-cover object-center filter brightness-90"
+            loading="eager"
+        >
+        <div class="absolute inset-0 bg-gradient-to-r from-[#07172c]/95 via-[#07172c]/85 to-[#07172c]/70"></div>
     </div>
 
-    <!-- Login Card -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+    <!-- Login Container -->
+    <div class="relative z-10 w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <!-- Left Side: Brand & Visual Reinforcement (Hidden on mobile, visible on lg) -->
+        <div class="hidden lg:block lg:col-span-7 text-white space-y-6 pr-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/20 text-xs font-semibold tracking-wide text-white">
+                <span>🇳🇬</span>
+                <span>Nigeria's Education Intelligence Platform</span>
+            </div>
 
-        {% if form.non_field_errors %}
-            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
-                {% for error in form.non_field_errors %}
-                    <p class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <h1 class="text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight text-white">
+                Empowering <br>
+                <span class="text-emerald-400">Every Learner</span> <br>
+                with Data-Driven Insights
+            </h1>
+
+            <p class="text-sm text-slate-200/90 leading-relaxed max-w-lg">
+                EduPredict delivers verifiable continuous assessment calculations, attendance weighting, and institutional results governance across four isolated dashboards.
+            </p>
+
+            <!-- 4 Visual Benefit Badges -->
+            <div class="grid grid-cols-2 gap-3 pt-2 max-w-md">
+                <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900/60 backdrop-blur-md border border-white/10">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                         </svg>
-                        <span>{{ error }}</span>
-                    </p>
-                {% endfor %}
-            </div>
-        {% endif %}
-
-        <form method="post" action="{% url 'accounts:login' %}" class="space-y-5" novalidate>
-            {% csrf_token %}
-            {% if next %}
-                <input type="hidden" name="next" value="{{ next }}">
-            {% endif %}
-
-            <!-- Email Field -->
-            <div>
-                <label for="{{ form.email.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                    {{ form.email.label }}
-                </label>
-                {{ form.email }}
-                {% if form.email.errors %}
-                    <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ form.email.errors.0 }}</p>
-                {% endif %}
-            </div>
-
-            <!-- Password Field -->
-            <div>
-                <div class="flex items-center justify-between mb-1.5">
-                    <label for="{{ form.password.id_for_label }}" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                        {{ form.password.label }}
-                    </label>
+                    </div>
+                    <span class="text-xs font-bold text-white">Performance Analytics</span>
                 </div>
-                {{ form.password }}
-                {% if form.password.errors %}
-                    <p class="mt-1.5 text-xs text-rose-600 font-medium">{{ form.password.errors.0 }}</p>
-                {% endif %}
-            </div>
 
-            <!-- Remember Me -->
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    {{ form.remember_me }}
-                    <label for="{{ form.remember_me.id_for_label }}" class="text-xs text-slate-600 select-none cursor-pointer">
-                        {{ form.remember_me.label }}
-                    </label>
+                <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900/60 backdrop-blur-md border border-white/10">
+                    <div class="w-8 h-8 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-white">Early Academic Support</span>
+                </div>
+
+                <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900/60 backdrop-blur-md border border-white/10">
+                    <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-white">Better Interventions</span>
+                </div>
+
+                <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-900/60 backdrop-blur-md border border-white/10">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </div>
+                    <span class="text-xs font-bold text-white">Improved Outcomes</span>
                 </div>
             </div>
 
-            <!-- Submit Button -->
-            <button type="submit" class="w-full flex items-center justify-center py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 shadow-sm transition">
-                Sign In
-            </button>
-        </form>
-    </div>
-
-    <!-- Architectural Role Quick Guide -->
-    <div class="mt-8 bg-slate-100/75 rounded-2xl border border-slate-200/80 p-5 text-xs text-slate-600">
-        <div class="font-semibold text-slate-800 mb-2 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Role-Based Access Control Architecture
+            <!-- Trust Bar Indicators -->
+            <div class="flex items-center gap-6 pt-4 text-xs text-slate-300 border-t border-white/15">
+                <span class="flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    Secure & Reliable
+                </span>
+                <span>&bull;</span>
+                <span>Built for Nigeria</span>
+                <span>&bull;</span>
+                <span>Strict School Isolation</span>
+            </div>
         </div>
-        <p class="mb-2">Accounts in EduPredict authenticate using email and are mapped to distinct dashboards via <code class="bg-white px-1 py-0.5 rounded border border-slate-300 font-mono">SchoolMembership</code>:</p>
-        <ul class="space-y-1 list-disc list-inside text-slate-500 pl-1">
-            <li><span class="font-medium text-slate-700">Student:</span> Private published grades & attendance.</li>
-            <li><span class="font-medium text-slate-700">Teacher:</span> Continuous assessments, attendance, & result submissions.</li>
-            <li><span class="font-medium text-slate-700">School Owner:</span> Curriculum setup, grading schemes, result review & publishing.</li>
-            <li><span class="font-medium text-slate-700">Super Admin:</span> Platform oversight & subscription billing.</li>
-        </ul>
+
+        <!-- Right Side: The Sign In Card (Direct Match to Mockup) -->
+        <div class="lg:col-span-5 w-full max-w-md mx-auto">
+            <div class="bg-white rounded-3xl shadow-2xl p-7 sm:p-9 border border-slate-100">
+                
+                <!-- Logo & Heading -->
+                <div class="text-center mb-6">
+                    <div class="flex justify-center mb-4">
+                        <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-10 w-auto">
+                    </div>
+                    <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Sign in to EduPredict</h2>
+                    <p class="text-xs text-slate-500 mt-1">Welcome Back &bull; Sign in to your account to continue</p>
+                </div>
+
+                <!-- Non-field error banners -->
+                {% if form.non_field_errors %}
+                    <div class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
+                        {% for error in form.non_field_errors %}
+                            <p class="flex items-center gap-2">
+                                <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>{{ error }}</span>
+                            </p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Form -->
+                <form method="post" action="{% url 'accounts:login' %}" class="space-y-4" novalidate>
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    <!-- Email Field -->
+                    <div>
+                        <label for="{{ form.email.id_for_label }}" class="block text-xs font-semibold text-slate-700 mb-1">
+                            Username or Email
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+                                </svg>
+                            </div>
+                            <input 
+                                type="email" 
+                                name="{{ form.email.name }}" 
+                                id="{{ form.email.id_for_label }}" 
+                                value="{{ form.email.value|default:'' }}" 
+                                required 
+                                placeholder="name@school.edu.ng"
+                                class="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-xl border {% if form.email.errors %}border-rose-300 bg-rose-50/30{% else %}border-slate-200{% endif %} text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition placeholder:text-slate-400"
+                            >
+                        </div>
+                        {% if form.email.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password Field -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="{{ form.password.id_for_label }}" class="block text-xs font-semibold text-slate-700">
+                                Password
+                            </label>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                            </div>
+                            <input 
+                                type="password" 
+                                name="{{ form.password.name }}" 
+                                id="{{ form.password.id_for_label }}" 
+                                required 
+                                placeholder="••••••••"
+                                class="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-xl border {% if form.password.errors %}border-rose-300 bg-rose-50/30{% else %}border-slate-200{% endif %} text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition placeholder:text-slate-400"
+                            >
+                        </div>
+                        {% if form.password.errors %}
+                            <p class="mt-1 text-xs text-rose-600 font-medium">{{ form.password.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Remember Me -->
+                    <div class="flex items-center justify-between text-xs pt-1">
+                        <label class="flex items-center gap-2 cursor-pointer select-none text-slate-600">
+                            {{ form.remember_me }}
+                            <span>{{ form.remember_me.label }}</span>
+                        </label>
+                        <span class="text-slate-400 text-[11px]">Protected Portal</span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 shadow-md hover:shadow-lg transition">
+                        <span>Sign In</span>
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </form>
+
+                <!-- Registration / Help Link -->
+                <div class="mt-6 pt-5 border-t border-slate-100 text-center text-xs text-slate-500">
+                    <span>Don't have an account?</span>
+                    <a href="{% url 'schools:register' %}" class="text-emerald-700 font-bold hover:underline ml-1">
+                        Register your school
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Architectural Role Quick Guide -->
+            <div class="mt-6 bg-slate-900/60 backdrop-blur-md rounded-2xl border border-white/10 p-4 text-xs text-slate-300">
+                <div class="font-bold text-white mb-1.5 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Role-Based Portal Dispatch</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Student, Teacher, School Owner, or Super Admin credentials automatically route to the corresponding isolated dashboard.
+                </p>
+            </div>
+
+        </div>
+
     </div>
+
 </div>
 {% endblock %}
