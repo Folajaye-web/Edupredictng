@@ -169,3 +169,45 @@ class MultiSchoolIsolationTests(TestCase):
         self.assertTrue(TeacherProfile.objects.filter(staff_id='LMC-T01').exists())
         self.assertTrue(StudentProfile.objects.filter(admission_number='LMC-S01').exists())
         self.assertEqual(self.school_a.memberships.count(), 3)
+
+    def test_teacher_can_view_and_add_students(self):
+        """Verify teacher can view students for their school and enroll new students."""
+        self.client.login(email='teacher@lmc.edu', password='Password123!')
+        response = self.client.get(reverse('schools:teacher_students'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'LMC-S01')
+        self.assertNotContains(response, 'GSA-S01')
+
+        # Teacher adds a new student to School A
+        post_response = self.client.post(
+            reverse('schools:teacher_students'),
+            {
+                'first_name': 'Chidi',
+                'last_name': 'Nnamdi',
+                'email': 'chidi.nnamdi@lmc.edu',
+                'admission_number': 'LMC-S02',
+                'date_of_birth': '2011-03-20',
+                'gender': 'Male',
+                'password': 'SecureStudentPass123!',
+            },
+        )
+        self.assertEqual(post_response.status_code, 302)
+
+        # Confirm new student is created and bound to School A
+        new_student = StudentProfile.objects.get(admission_number='LMC-S02')
+        self.assertEqual(new_student.school, self.school_a)
+        self.assertEqual(new_student.user.get_full_name(), 'Chidi Nnamdi')
+        self.assertTrue(
+            SchoolMembership.objects.filter(
+                user=new_student.user,
+                school=self.school_a,
+                role=Role.STUDENT,
+            ).exists()
+        )
+
+    def test_student_cannot_access_teacher_students_view(self):
+        """Verify student is denied access to teacher student management view."""
+        self.client.login(email='student@lmc.edu', password='Password123!')
+        response = self.client.get(reverse('schools:teacher_students'))
+        self.assertEqual(response.status_code, 403)
+

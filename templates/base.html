@@ -61,7 +61,20 @@
                             <a href="{% url 'grading:student_results' %}" class="text-sm font-semibold text-sky-700 hover:text-sky-800 transition-colors">
                                 My Report Card
                             </a>
-                        {% elif request.active_membership.role in 'SCHOOL_OWNER,TEACHER' %}
+                        {% elif request.active_membership.role == 'TEACHER' %}
+                            <a href="{% url 'schools:teacher_students' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
+                                Students
+                            </a>
+                            <a href="{% url 'grading:submissions' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
+                                Results & Approvals
+                            </a>
+                            <a href="{% url 'grading:analytics' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
+                                Analytics
+                            </a>
+                        {% elif request.active_membership.role == 'SCHOOL_OWNER' %}
+                            <a href="{% url 'schools:owner_students' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
+                                Students
+                            </a>
                             <a href="{% url 'grading:submissions' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
                                 Results & Approvals
                             </a>
@@ -125,7 +138,20 @@
                     <a href="{% url 'grading:student_results' %}" class="block px-3 py-2 rounded-lg text-base font-semibold text-sky-700 hover:bg-sky-50">
                         My Report Card
                     </a>
-                {% elif request.active_membership.role in 'SCHOOL_OWNER,TEACHER' %}
+                {% elif request.active_membership.role == 'TEACHER' %}
+                    <a href="{% url 'schools:teacher_students' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
+                        Students
+                    </a>
+                    <a href="{% url 'grading:submissions' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
+                        Results & Approvals
+                    </a>
+                    <a href="{% url 'grading:analytics' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
+                        Performance Analytics
+                    </a>
+                {% elif request.active_membership.role == 'SCHOOL_OWNER' %}
+                    <a href="{% url 'schools:owner_students' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
+                        Students
+                    </a>
                     <a href="{% url 'grading:submissions' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
                         Results & Approvals
                     </a>
@@ -190,7 +216,7 @@
     <!-- Global Footer -->
     <footer class="mt-auto bg-[#0a192f] text-slate-300 border-t border-slate-800 pt-12 pb-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-slate-800">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10 border-b border-slate-800">
                 
                 <!-- Col 1: Brand & Mission -->
                 <div class="md:col-span-2 space-y-4">
@@ -218,20 +244,9 @@
                     </div>
                 </div>
 
-                <!-- Col 2: Dashboards -->
-                <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Role Portals</h3>
-                    <ul class="space-y-2 text-xs text-slate-400">
-                        <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">Student Dashboard</a></li>
-                        <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">Teacher Dashboard</a></li>
-                        <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">School Owner Dashboard</a></li>
-                        <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">Super Admin Dashboard</a></li>
-                    </ul>
-                </div>
-
-                <!-- Col 3: Quick Navigation -->
-                <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Get Started</h3>
+                <!-- Col 2: Quick Navigation -->
+                <div class="md:pl-8">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-3">Quick Links</h3>
                     <ul class="space-y-2 text-xs text-slate-400">
                         <li><a href="{% url 'schools:register' %}" class="hover:text-emerald-400 transition-colors">Register Your School</a></li>
                         <li><a href="{% url 'accounts:login' %}" class="hover:text-emerald-400 transition-colors">Account Sign In</a></li>
@@ -247,10 +262,8 @@
                 <div>
                     &copy; 2026 EduPredict &bull; Smarter Insights. Brighter Futures. All rights reserved.
                 </div>
-                <div class="flex items-center gap-3 font-mono text-[11px] text-slate-400">
-                    <span>Django 5.2 + PostgreSQL</span>
-                    <span>&bull;</span>
-                    <span>Production Architecture</span>
+                <div class="text-xs text-slate-400">
+                    Empowering Every Learner with Data-Driven Insights
                 </div>
             </div>
         </div>

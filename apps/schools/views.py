@@ -203,6 +203,34 @@ def teacher_dashboard_view(request):
     return render(request, 'dashboards/teacher/dashboard.html', context)
 
 
+@teacher_required
+def teacher_students_view(request):
+    """
+    Teacher view to enroll and manage students belonging to their active school.
+    Allows teachers to add new student accounts and view school students.
+    """
+    school = request.active_school
+
+    if request.method == 'POST':
+        form = StudentCreationForm(school=school, data=request.POST)
+        if form.is_valid():
+            user, profile = form.save()
+            messages.success(request, _(f'Student {user.get_full_name()} ({profile.admission_number}) added successfully.'))
+            return redirect('schools:teacher_students')
+    else:
+        form = StudentCreationForm(school=school)
+
+    students = StudentProfile.objects.for_school(school).select_related('user').order_by('admission_number')
+
+    context = {
+        'school': school,
+        'students': students,
+        'form': form,
+        'page_title': f"Manage Students - {school.name}",
+    }
+    return render(request, 'dashboards/teacher/students.html', context)
+
+
 # ==========================================
 # DASHBOARD A: STUDENT VIEWS
 # ==========================================

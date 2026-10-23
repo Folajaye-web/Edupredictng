@@ -19,6 +19,7 @@ urlpatterns = [
 
     # Dashboard B: Teacher
     path('teacher/dashboard/', views.teacher_dashboard_view, name='teacher_dashboard'),
+    path('teacher/students/', views.teacher_students_view, name='teacher_students'),
 
     # Dashboard A: Student
     path('student/dashboard/', views.student_dashboard_view, name='student_dashboard'),
