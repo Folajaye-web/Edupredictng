@@ -3,6 +3,52 @@
 
 {% block title %}Sign In - EduPredict{% endblock %}
 
+{% block extra_head %}
+<style>
+    .btn-login-emerald {
+        background-color: #059669 !important;
+        color: #ffffff !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        padding: 13px 16px !important;
+        border-radius: 12px !important;
+        border: none !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+        cursor: pointer !important;
+        box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25) !important;
+        transition: background-color 0.15s ease !important;
+    }
+    .btn-login-emerald:hover {
+        background-color: #047857 !important;
+    }
+    .eye-toggle-btn {
+        position: absolute !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        right: 0 !important;
+        left: auto !important;
+        padding-right: 14px !important;
+        display: flex !important;
+        align-items: center !important;
+        background: transparent !important;
+        border: none !important;
+        cursor: pointer !important;
+        color: #94a3b8 !important;
+        z-index: 20 !important;
+    }
+    .hero-classroom-bg-wrapper {
+        background-color: #07172c;
+        background-image: url('{% static "images/nigerian_classroom_bg.jpg" %}'), url('{% static "images/hero_classroom.jpg" %}');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+</style>
+{% endblock extra_head %}
+
 {% block header %}
 <!-- Mockup-Matched Top Header -->
 <header class="w-full bg-white border-b border-slate-200/80 sticky top-0 z-40">
@@ -22,18 +68,19 @@
 {% endblock header %}
 
 {% block full_content %}
-<div class="relative bg-[#07172c] overflow-hidden">
+<div class="relative hero-classroom-bg-wrapper overflow-hidden min-h-[calc(100vh-5rem)]">
 
-    <!-- Hero Classroom Background with Authentic Lighting -->
+    <!-- Hero Classroom Background with Authentic Lighting & Auto Fallback -->
     <div class="absolute inset-0 z-0">
         <img 
             src="{% static 'images/nigerian_classroom_bg.jpg' %}" 
             alt="Nigerian classroom teacher mentoring students" 
             class="w-full h-full object-cover object-center filter brightness-95"
             loading="eager"
+            onerror="if (this.src.indexOf('hero_classroom.jpg') === -1) { this.src='{% static 'images/hero_classroom.jpg' %}'; }"
         >
         <!-- Directional Overlay Scrim to ensure crisp typography and high contrast -->
-        <div class="absolute inset-0 bg-gradient-to-r from-[#07172c]/95 via-[#07172c]/80 to-[#07172c]/65 lg:to-[#07172c]/40"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#07172c]/95 via-[#07172c]/85 to-[#07172c]/70 lg:to-[#07172c]/50"></div>
     </div>
 
     <!-- Main Hero Split Layout -->
@@ -180,11 +227,12 @@
                                     placeholder="Password"
                                     class="w-full pl-10 pr-11 py-3 rounded-xl border {% if form.password.errors %}border-rose-300 bg-rose-50/30{% else %}border-slate-200{% endif %} text-sm text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"
                                 >
-                                <!-- Eye Toggle Button -->
+                                <!-- Eye Toggle Button (strictly positioned on right) -->
                                 <button 
                                     type="button" 
                                     id="toggle-password-visibility" 
-                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-hidden"
+                                    class="eye-toggle-btn text-slate-400 hover:text-slate-600 focus:outline-hidden"
+                                    style="position: absolute !important; top: 0 !important; bottom: 0 !important; right: 0 !important; left: auto !important; padding-right: 14px !important; display: flex !important; align-items: center !important; background: transparent !important; border: none !important; cursor: pointer !important; z-index: 20 !important;"
                                     aria-label="Toggle password visibility"
                                 >
                                     <!-- Eye icon (shown when hidden) -->
@@ -203,10 +251,15 @@
                             {% endif %}
                         </div>
 
-                        <!-- Sign In Button (Mockup emerald green with arrow) -->
-                        <button type="submit" class="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl text-sm font-bold text-white bg-[#059669] hover:bg-[#047857] shadow-sm hover:shadow-md transition cursor-pointer">
-                            <span>Sign In</span>
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <!-- Sign In Button (Prominent Emerald Green with White Text and Arrow) -->
+                        <button 
+                            type="submit" 
+                            id="login-submit-button"
+                            class="btn-login-emerald w-full flex items-center justify-center gap-2 text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm hover:shadow-md transition cursor-pointer"
+                            style="background-color: #059669 !important; color: #ffffff !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; padding: 14px 16px !important; border-radius: 12px !important; border: none !important; font-weight: 700 !important; font-size: 15px !important; cursor: pointer !important; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3) !important;"
+                        >
+                            <span style="color: #ffffff !important; font-weight: 700 !important; font-size: 15px !important;">Sign In</span>
+                            <svg class="w-4 h-4" style="color: #ffffff !important; stroke: #ffffff !important;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                             </svg>
                         </button>
