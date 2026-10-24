@@ -17,3 +17,4 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 
 # Production Static Files Compression
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+WHITENOISE_MANIFEST_STRICT = False

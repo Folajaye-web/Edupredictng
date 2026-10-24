@@ -147,8 +147,20 @@ def parse_database_url(url: str):
     if parsed.scheme in ('postgres', 'postgresql', 'pgsql'):
         host = parsed.hostname or 'localhost'
 
-        # Auto-detect Render internal URLs (e.g. dpg-xxxxxx-a) used outside Render private network
-        if host.startswith('dpg-') and '.' not in host:
+        # Test if the host already resolves directly (e.g. inside Render's internal private network)
+        resolves_directly = False
+        try:
+            socket.setdefaulttimeout(1.5)
+            socket.gethostbyname(host)
+            resolves_directly = True
+        except Exception:
+            resolves_directly = False
+        finally:
+            socket.setdefaulttimeout(None)
+
+        # Only if the host does NOT resolve directly and looks like an internal Render hostname (e.g. dpg-xxxxxx-a),
+        # try appending known Render external Postgres regions to reach it from external environments (e.g. dev/preview)
+        if not resolves_directly and host.startswith('dpg-') and '.' not in host:
             render_regions = [
                 'oregon-postgres.render.com',
                 'frankfurt-postgres.render.com',
@@ -160,28 +172,22 @@ def parse_database_url(url: str):
             for region in render_regions:
                 candidate = f"{host}.{region}"
                 try:
+                    socket.setdefaulttimeout(1.0)
                     socket.gethostbyname(candidate)
                     resolved_host = candidate
                     break
                 except Exception:
                     continue
-            host = resolved_host or f"{host}.oregon-postgres.render.com"
+                finally:
+                    socket.setdefaulttimeout(None)
+            host = resolved_host or host
 
-        # Determine SSL mode: default to require for remote / cloud hosts
+        # Determine SSL mode: default to require for external remote/cloud hosts with a domain dot,
+        # but avoid forcing require on internal Render network hostnames where SSL might not be enabled
         query_params = urllib.parse.parse_qs(parsed.query)
         sslmode = query_params.get('sslmode', [None])[0]
-        if not sslmode and ('render.com' in host or host.startswith('dpg-') or host not in ('localhost', '127.0.0.1')):
+        if not sslmode and ('.' in host and host not in ('localhost', '127.0.0.1')):
             sslmode = 'require'
-
-        # DNS & connectivity check: gracefully fall back to local SQLite if remote host cannot be resolved
-        try:
-            socket.gethostbyname(host)
-        except Exception as exc:
-            print(f"[EduPredict Database] WARNING: Could not resolve database host '{host}' ({exc}). Falling back to local SQLite.")
-            return {
-                'ENGINE': 'django.db.backends.sqlite3',
-                'NAME': BASE_DIR / 'db.sqlite3',
-            }
 
         db_config = {
             'ENGINE': 'django.db.backends.postgresql',
@@ -190,7 +196,7 @@ def parse_database_url(url: str):
             'PASSWORD': urllib.parse.unquote(parsed.password or ''),
             'HOST': host,
             'PORT': parsed.port or 5432,
-            'CONN_MAX_AGE': 600,
+            'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '60')),
         }
         if sslmode:
             db_config['OPTIONS'] = {'sslmode': sslmode}
@@ -258,6 +264,7 @@ STATICFILES_DIRS = [
 
 # WhiteNoise storage for static asset caching
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+WHITENOISE_MANIFEST_STRICT = False
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

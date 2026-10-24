@@ -936,15 +936,18 @@ def result_submissions_list_view(request):
             school=school
         ).select_related('class_group__class_level', 'subject').order_by('class_group__class_level__order_rank', 'class_group__name', 'subject__name')
     else:
-        teacher_prof = getattr(request.user, 'teacher_profile', None)
+        teacher_prof = getattr(request.user, 'teacher_profile', None) or TeacherProfile.objects.filter(user=request.user).first()
         if not teacher_prof:
             messages.error(request, _("Teacher profile not found."))
             return redirect('schools:dashboard_dispatch')
+        assigned_cs_ids = TeacherAssignment.objects.filter(
+            teacher=teacher_prof,
+            is_active=True,
+        ).values_list('class_subject_id', flat=True)
         all_class_subjects = ClassSubject.objects.filter(
             school=school,
-            assignments__teacher=teacher_prof,
-            assignments__is_active=True,
-        ).select_related('class_group__class_level', 'subject').distinct().order_by('class_group__class_level__order_rank', 'class_group__name', 'subject__name')
+            id__in=assigned_cs_ids,
+        ).select_related('class_group__class_level', 'subject').order_by('class_group__class_level__order_rank', 'class_group__name', 'subject__name')
 
     # Filters
     group_id = request.GET.get('class_group')

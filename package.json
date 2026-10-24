@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "bash scripts/start_dev.sh",
     "build": "./bin/tailwindcss -i static/css/input.css -o static/css/output.css --minify && python3 manage.py collectstatic --noinput && vite build",
-    "start": "gunicorn edupredict.wsgi:application --bind 0.0.0.0:${PORT:-3000}",
+    "start": "gunicorn edupredict.wsgi:application --bind 0.0.0.0:${PORT:-3000} --workers 2 --threads 4 --timeout 120 --access-logfile - --error-logfile -",
     "test": "python3 manage.py test",
     "lint": "python3 manage.py check"
   },
