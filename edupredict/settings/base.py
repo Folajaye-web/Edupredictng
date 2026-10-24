@@ -41,15 +41,29 @@ ALLOWED_HOSTS = list(dict.fromkeys([
 # Support SSL termination when hosted behind Cloud Run / GFE reverse proxy
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
+# Cookie & CSRF settings for cross-site iframe compatibility (AI Studio & Cloud Run)
+CSRF_COOKIE_SAMESITE = 'None'
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SAMESITE = 'None'
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_HTTPONLY = False
+CSRF_FAILURE_VIEW = 'apps.core.views.csrf_failure_view'
+
 # CSRF Trusted Origins (needed for Cloud Run & AI Studio preview domains)
 CSRF_TRUSTED_ORIGINS = [
     'https://*.run.app',
-    'https://*.onrender.com',
+    'https://*.europe-west2.run.app',
+    'https://*.europe-west1.run.app',
+    'https://*.us-central1.run.app',
     'https://*.aistudio.google',
     'https://*.google.com',
+    'https://*.googleusercontent.com',
+    'https://*.onrender.com',
     'http://localhost:3000',
     'http://127.0.0.1:3000',
     'http://0.0.0.0:3000',
+    'http://localhost',
+    'http://127.0.0.1',
 ]
 app_url = os.environ.get('APP_URL')
 if app_url and app_url.startswith(('http://', 'https://')):
@@ -87,6 +101,7 @@ MIDDLEWARE = [
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'apps.core.middleware.DynamicCsrfOriginMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -158,17 +173,15 @@ def parse_database_url(url: str):
         if not sslmode and ('render.com' in host or host.startswith('dpg-') or host not in ('localhost', '127.0.0.1')):
             sslmode = 'require'
 
-        # Health/connectivity check for development resilience
-        is_dev = DEBUG or os.environ.get('DJANGO_SETTINGS_MODULE', '').endswith('.local')
-        if is_dev:
-            try:
-                socket.gethostbyname(host)
-            except Exception as exc:
-                print(f"[EduPredict Database] WARNING: Could not resolve database host '{host}' ({exc}). Falling back to local SQLite.")
-                return {
-                    'ENGINE': 'django.db.backends.sqlite3',
-                    'NAME': BASE_DIR / 'db.sqlite3',
-                }
+        # DNS & connectivity check: gracefully fall back to local SQLite if remote host cannot be resolved
+        try:
+            socket.gethostbyname(host)
+        except Exception as exc:
+            print(f"[EduPredict Database] WARNING: Could not resolve database host '{host}' ({exc}). Falling back to local SQLite.")
+            return {
+                'ENGINE': 'django.db.backends.sqlite3',
+                'NAME': BASE_DIR / 'db.sqlite3',
+            }
 
         db_config = {
             'ENGINE': 'django.db.backends.postgresql',
@@ -190,10 +203,20 @@ def parse_database_url(url: str):
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 
-DATABASE_URL = os.environ.get('DATABASE_URL', 'sqlite:///db.sqlite3')
-DATABASES = {
-    'default': parse_database_url(DATABASE_URL)
-}
+import sys
+TESTING = 'test' in sys.argv
+if TESTING:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': ':memory:',
+        }
+    }
+else:
+    DATABASE_URL = os.environ.get('DATABASE_URL', 'sqlite:///db.sqlite3')
+    DATABASES = {
+        'default': parse_database_url(DATABASE_URL)
+    }
 
 # Custom User Model
 AUTH_USER_MODEL = 'accounts.CustomUser'

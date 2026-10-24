@@ -24,6 +24,7 @@
 <body class="flex flex-col min-h-full text-slate-800 bg-slate-50 antialiased selection:bg-emerald-600 selection:text-white">
 
     <!-- Primary Top Navigation Bar -->
+    {% block header %}
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
@@ -184,6 +185,7 @@
             {% endif %}
         </div>
     </header>
+    {% endblock header %}
 
     <!-- Global Messages / Alerts Framework -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
@@ -214,6 +216,7 @@
     </main>
 
     <!-- Global Footer -->
+    {% block footer %}
     <footer class="mt-auto bg-[#0a192f] text-slate-300 border-t border-slate-800 pt-12 pb-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10 border-b border-slate-800">
@@ -268,6 +271,7 @@
             </div>
         </div>
     </footer>
+    {% endblock footer %}
 
     <!-- Interactive Navigation Scripts -->
     <script>
