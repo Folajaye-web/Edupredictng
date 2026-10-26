@@ -432,66 +432,75 @@
             </a>
         </div>
 
-        <!-- 3-Photo Feature Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- 3-Photo Feature Grid: 16:9 Consistent Landscape Ratio -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
             
-            <!-- Photo 1: Teacher Mentorship -->
-            <div class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition">
-                <div class="relative h-64 sm:h-72 overflow-hidden bg-slate-200">
+            <!-- Photo 1: Individual Academic Guidance -->
+            <div class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col h-full">
+                <div class="card-image-16-9">
                     <img 
-                        src="{% static 'images/teacher_mentorship.jpg' %}" 
-                        alt="Nigerian teacher smiling and mentoring a primary student in classroom" 
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        src="{% static 'images/Supportive_Classroom_Learning_Moment-1.png' %}" 
+                        alt="Teacher providing individual academic guidance to a secondary-school student." 
+                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
+                        onerror="if (this.src.indexOf('teacher_mentorship.jpg') === -1) { this.src='{% static 'images/teacher_mentorship.jpg' %}'; }"
                     >
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
-                    <span class="absolute bottom-3 left-4 text-xs font-bold text-white tracking-wide">Teacher Mentorship</span>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
+                    <span class="absolute bottom-3 left-4 text-xs font-bold text-white tracking-wide drop-shadow-sm">Academic Mentorship</span>
                 </div>
-                <div class="p-6">
-                    <h3 class="text-base font-bold text-slate-900">Individual Academic Guidance</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                        Dedicated educators taking the time to review assignments, guide individual questions, and build student confidence.
-                    </p>
+                <div class="p-6 flex flex-col flex-1 justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Individual Academic Guidance</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                            Dedicated educators taking the time to review assignments, guide individual questions, and build student confidence.
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <!-- Photo 2: Students Collaborating -->
-            <div class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition">
-                <div class="relative h-64 sm:h-72 overflow-hidden bg-slate-200">
+            <!-- Photo 2: Focused Classroom Collaboration -->
+            <div class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col h-full">
+                <div class="card-image-16-9">
                     <img 
-                        src="{% static 'images/students_collaborating.jpg' %}" 
-                        alt="Students writing and learning together in blue uniforms" 
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        src="{% static 'images/image3.jpg' %}" 
+                        alt="Students collaborating on classroom assignments with teacher support." 
+                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
+                        onerror="if (this.src.indexOf('students_collaborating.jpg') === -1) { this.src='{% static 'images/students_collaborating.jpg' %}'; }"
                     >
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
-                    <span class="absolute bottom-3 left-4 text-xs font-bold text-white tracking-wide">Active Classwork</span>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
+                    <span class="absolute bottom-3 left-4 text-xs font-bold text-white tracking-wide drop-shadow-sm">Active Classwork</span>
                 </div>
-                <div class="p-6">
-                    <h3 class="text-base font-bold text-slate-900">Focused Classroom Collaboration</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                        Students actively writing, taking notes, and participating in continuous assessment tasks in an encouraging atmosphere.
-                    </p>
+                <div class="p-6 flex flex-col flex-1 justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Focused Classroom Collaboration</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                            Students actively writing, taking notes, and participating in continuous assessment tasks in an encouraging atmosphere.
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <!-- Photo 3: Student Participating -->
-            <div class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition">
-                <div class="relative h-64 sm:h-72 overflow-hidden bg-slate-200">
+            <!-- Photo 3: Encouraging Environment -->
+            <div class="group bg-slate-50 rounded-2xl overflow-hidden border border-slate-200 shadow-xs hover:shadow-md transition flex flex-col h-full">
+                <div class="card-image-16-9">
                     <img 
-                        src="{% static 'images/student_participating.jpg' %}" 
-                        alt="Smiling Nigerian schoolgirl participating happily in lesson" 
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        src="{% static 'images/image1.jpg' %}" 
+                        alt="Students participating confidently in a supportive classroom." 
+                        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
+                        onerror="if (this.src.indexOf('student_participating.jpg') === -1) { this.src='{% static 'images/student_participating.jpg' %}'; }"
                     >
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
-                    <span class="absolute bottom-3 left-4 text-xs font-bold text-white tracking-wide">Joyful Learners</span>
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
+                    <span class="absolute bottom-3 left-4 text-xs font-bold text-white tracking-wide drop-shadow-sm">Joyful Learners</span>
                 </div>
-                <div class="p-6">
-                    <h3 class="text-base font-bold text-slate-900">Encouraging Environment</h3>
-                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                        Nurturing curiosity and personal achievement, ensuring every student has the encouragement to reach their potential.
-                    </p>
+                <div class="p-6 flex flex-col flex-1 justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Encouraging Environment</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                            Nurturing curiosity and personal achievement, ensuring every student has the encouragement to reach their potential.
+                        </p>
+                    </div>
                 </div>
             </div>
 
