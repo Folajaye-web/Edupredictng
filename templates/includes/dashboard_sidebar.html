@@ -1,0 +1,394 @@
+{% load static %}
+<!-- DASHBOARD VERTICAL SIDEBAR -->
+<!-- Backdrop for Tablet & Mobile -->
+<div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs transition-opacity duration-300 opacity-0 pointer-events-none lg:hidden" aria-hidden="true"></div>
+
+<aside id="dashboard-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 ease-in-out -translate-x-full lg:translate-x-0 lg:static lg:inset-auto shrink-0 shadow-xl lg:shadow-none select-none">
+    
+    <!-- Top Branding & Logo Header -->
+    <div class="h-16 px-5 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
+        <a href="{% url 'schools:dashboard_dispatch' %}" class="flex items-center gap-2.5 group" aria-label="EduPredict Dashboard Home">
+            <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-9 w-auto object-contain">
+        </a>
+        <button type="button" id="sidebar-close-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 lg:hidden transition" aria-label="Close Navigation Sidebar">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Active Tenant / Institutional Context Badge -->
+    <div class="p-3 mx-3 mt-3.5 rounded-xl bg-slate-50 border border-slate-200/90 shrink-0">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-2xs">
+                {% if active_school %}{{ active_school.name|slice:":1"|upper }}{% else %}E{% endif %}
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-slate-900 truncate" title="{{ active_school.name|default:'EduPredict Platform' }}">
+                    {{ active_school.name|default:"EduPredict Platform" }}
+                </div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate">
+                        {% if is_super_admin_user %}Super Admin
+                        {% elif is_school_owner_user %}School Owner
+                        {% elif is_teacher_user %}Teacher
+                        {% elif is_student_user %}Student
+                        {% else %}{{ user_role|default:"Platform Member" }}{% endif %}
+                    </span>
+                    {% if active_school.code %}
+                        <span class="text-[10px] font-mono text-slate-400">({{ active_school.code }})</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scrollable Navigation Tree -->
+    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-4 text-xs font-medium custom-scrollbar" aria-label="Dashboard Navigation">
+
+        <!-- A. OVERVIEW -->
+        <div class="space-y-1">
+            <div class="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                Overview
+            </div>
+            
+            <a href="{% url 'schools:dashboard_dispatch' %}" 
+               class="sidebar-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if request.path == '/schools/dashboard/' or request.path == '/schools/owner/dashboard/' or request.path == '/schools/teacher/dashboard/' or request.path == '/schools/student/dashboard/' or request.path == '/schools/admin/dashboard/' or request.path == '/dashboard/' %}bg-emerald-50 text-emerald-800 font-bold border-l-4 border-emerald-600 shadow-2xs{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span>Dashboard Home</span>
+            </a>
+
+            {% if not is_student_user %}
+            <a href="{% url 'grading:analytics' %}" 
+               class="sidebar-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if request.path == '/grading/analytics/' %}bg-emerald-50 text-emerald-800 font-bold border-l-4 border-emerald-600 shadow-2xs{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span>Academic Overview</span>
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- B. SCHOOL MANAGEMENT (Owner & Super Admin) -->
+        {% if is_school_owner_user or is_super_admin_user %}
+        <div class="space-y-1 accordion-group" data-group-id="school-management">
+            <button type="button" 
+                    class="accordion-trigger w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition font-semibold" 
+                    aria-expanded="{% if '/academics/' in request.path or '/schools/owner/' in request.path %}true{% else %}false{% endif %}">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    <span>School Management</span>
+                </div>
+                <svg class="accordion-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-200 {% if '/academics/' in request.path or '/schools/owner/' in request.path %}rotate-180{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            <div class="accordion-content pl-6 pr-1 space-y-1 overflow-hidden transition-all duration-200 {% if '/academics/' in request.path or '/schools/owner/' in request.path %}max-h-96 opacity-100 mt-1{% else %}max-h-0 opacity-0{% endif %}">
+                <a href="{% url 'schools:owner_dashboard' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/schools/owner/dashboard/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    School Profile
+                </a>
+                <a href="{% url 'academics:sessions' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/academics/sessions/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Academic Sessions & Terms
+                </a>
+                <a href="{% url 'academics:classes' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/academics/classes/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Classes and Streams
+                </a>
+                <a href="{% url 'academics:enrollments' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/academics/enrollments/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Student Enrollment
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- C. PEOPLE MANAGEMENT -->
+        {% if not is_student_user %}
+        <div class="space-y-1 accordion-group" data-group-id="people-management">
+            <button type="button" 
+                    class="accordion-trigger w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition font-semibold" 
+                    aria-expanded="{% if 'students' in request.path or 'teachers' in request.path or 'assignments' in request.path %}true{% else %}false{% endif %}">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <span>People Management</span>
+                </div>
+                <svg class="accordion-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-200 {% if 'students' in request.path or 'teachers' in request.path or 'assignments' in request.path %}rotate-180{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            <div class="accordion-content pl-6 pr-1 space-y-1 overflow-hidden transition-all duration-200 {% if 'students' in request.path or 'teachers' in request.path or 'assignments' in request.path %}max-h-96 opacity-100 mt-1{% else %}max-h-0 opacity-0{% endif %}">
+                {% if is_teacher_user %}
+                <a href="{% url 'schools:teacher_students' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/schools/teacher/students/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    My Class Students
+                </a>
+                {% elif is_school_owner_user or is_super_admin_user %}
+                <a href="{% url 'schools:owner_students' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/schools/owner/students/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Students Roster
+                </a>
+                <a href="{% url 'schools:owner_teachers' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/schools/owner/teachers/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Teachers & Staff
+                </a>
+                <a href="{% url 'academics:assignments' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/academics/assignments/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Subject Teacher Allocation
+                </a>
+                {% endif %}
+                <a href="{% url 'accounts:profile' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/accounts/profile/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    User Accounts & Profile
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- D. CURRICULUM -->
+        {% if is_school_owner_user or is_teacher_user or is_super_admin_user %}
+        <div class="space-y-1 accordion-group" data-group-id="curriculum">
+            <button type="button" 
+                    class="accordion-trigger w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition font-semibold" 
+                    aria-expanded="{% if request.path == '/academics/subjects/' or request.path == '/academics/classes/' or request.path == '/academics/assignments/' %}true{% else %}false{% endif %}">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span>Curriculum</span>
+                </div>
+                <svg class="accordion-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-200 {% if request.path == '/academics/subjects/' or request.path == '/academics/classes/' or request.path == '/academics/assignments/' %}rotate-180{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            <div class="accordion-content pl-6 pr-1 space-y-1 overflow-hidden transition-all duration-200 {% if request.path == '/academics/subjects/' or request.path == '/academics/classes/' or request.path == '/academics/assignments/' %}max-h-96 opacity-100 mt-1{% else %}max-h-0 opacity-0{% endif %}">
+                <a href="{% url 'academics:subjects' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/academics/subjects/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Subject Catalogue
+                </a>
+                <a href="{% url 'academics:assignments' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/academics/assignments/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Classes & Subject Allocation
+                </a>
+                <a href="{% url 'academics:classes' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/academics/classes/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Curriculum Structure
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- E. GRADING AND ASSESSMENT -->
+        <div class="space-y-1 accordion-group" data-group-id="grading">
+            <button type="button" 
+                    class="accordion-trigger w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition font-semibold" 
+                    aria-expanded="{% if '/grading/' in request.path and 'attendance' not in request.path %}true{% else %}false{% endif %}">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Grading & Assessment</span>
+                </div>
+                <svg class="accordion-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-200 {% if '/grading/' in request.path and 'attendance' not in request.path %}rotate-180{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            <div class="accordion-content pl-6 pr-1 space-y-1 overflow-hidden transition-all duration-200 {% if '/grading/' in request.path and 'attendance' not in request.path %}max-h-96 opacity-100 mt-1{% else %}max-h-0 opacity-0{% endif %}">
+                {% if is_school_owner_user or is_super_admin_user %}
+                <a href="{% url 'grading:schemes' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/grading/schemes/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Grading Schemes & Boundaries
+                </a>
+                {% endif %}
+
+                {% if is_teacher_user or is_school_owner_user or is_super_admin_user %}
+                <a href="{% url 'grading:assessments' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/grading/assessments/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Continuous Assessment & Exams
+                </a>
+                <a href="{% url 'grading:submissions' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/grading/submissions/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Submissions & Approvals
+                </a>
+                <a href="{% url 'grading:analytics' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/grading/analytics/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Results Analysis
+                </a>
+                {% endif %}
+
+                <a href="{% url 'grading:student_results' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/grading/my-results/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Report Cards
+                </a>
+            </div>
+        </div>
+
+        <!-- F. ATTENDANCE -->
+        {% if not is_student_user %}
+        <div class="space-y-1 accordion-group" data-group-id="attendance">
+            <button type="button" 
+                    class="accordion-trigger w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition font-semibold" 
+                    aria-expanded="{% if 'attendance' in request.path %}true{% else %}false{% endif %}">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>Attendance</span>
+                </div>
+                <svg class="accordion-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-200 {% if 'attendance' in request.path %}rotate-180{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            <div class="accordion-content pl-6 pr-1 space-y-1 overflow-hidden transition-all duration-200 {% if 'attendance' in request.path %}max-h-96 opacity-100 mt-1{% else %}max-h-0 opacity-0{% endif %}">
+                <a href="{% url 'grading:attendance' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/grading/attendance/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Attendance Overview
+                </a>
+                <a href="{% url 'grading:attendance' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                    Record Attendance
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- G. AI INTELLIGENCE -->
+        {% if not is_student_user %}
+        <div class="space-y-1 accordion-group" data-group-id="ai-intelligence">
+            <button type="button" 
+                    class="accordion-trigger w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition font-semibold" 
+                    aria-expanded="{% if 'analytics' in request.path %}true{% else %}false{% endif %}">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span class="text-slate-800">AI Intelligence</span>
+                </div>
+                <svg class="accordion-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-200 {% if 'analytics' in request.path %}rotate-180{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            <div class="accordion-content pl-6 pr-1 space-y-1 overflow-hidden transition-all duration-200 {% if 'analytics' in request.path %}max-h-96 opacity-100 mt-1{% else %}max-h-0 opacity-0{% endif %}">
+                <a href="{% url 'grading:analytics' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/grading/analytics/' %}bg-emerald-50 text-emerald-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    AI Early Warning System
+                </a>
+                <a href="{% url 'grading:analytics' %}#predictions" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                    Performance Predictions
+                </a>
+                <a href="{% url 'grading:analytics' %}#risks" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                    Risk Tier Analytics
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- H. REPORTS -->
+        <div class="space-y-1 accordion-group" data-group-id="reports">
+            <button type="button" 
+                    class="accordion-trigger w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition font-semibold" 
+                    aria-expanded="false">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Reports</span>
+                </div>
+                <svg class="accordion-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            <div class="accordion-content pl-6 pr-1 space-y-1 overflow-hidden transition-all duration-200 max-h-0 opacity-0">
+                {% if not is_student_user %}
+                <a href="{% url 'grading:analytics' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                    Academic Performance Reports
+                </a>
+                <a href="{% url 'grading:submissions' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                    Results Submissions Report
+                </a>
+                {% endif %}
+                <a href="{% url 'grading:student_results' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                    Student Report Cards
+                </a>
+            </div>
+        </div>
+
+        <!-- I. ADMINISTRATION (Role Gated) -->
+        {% if is_school_owner_user or is_super_admin_user or user.is_staff %}
+        <div class="space-y-1 accordion-group" data-group-id="administration">
+            <button type="button" 
+                    class="accordion-trigger w-full flex items-center justify-between px-3 py-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition font-semibold" 
+                    aria-expanded="{% if '/schools/admin/' in request.path or '/admin/' in request.path %}true{% else %}false{% endif %}">
+                <div class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span>Administration</span>
+                </div>
+                <svg class="accordion-chevron w-3.5 h-3.5 text-slate-400 transition-transform duration-200 {% if '/schools/admin/' in request.path or '/admin/' in request.path %}rotate-180{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </button>
+            <div class="accordion-content pl-6 pr-1 space-y-1 overflow-hidden transition-all duration-200 {% if '/schools/admin/' in request.path or '/admin/' in request.path %}max-h-96 opacity-100 mt-1{% else %}max-h-0 opacity-0{% endif %}">
+                {% if is_school_owner_user %}
+                <a href="{% url 'schools:owner_dashboard' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                    School Settings
+                </a>
+                <a href="{% url 'schools:owner_teachers' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                    Teacher Management
+                </a>
+                <a href="{% url 'schools:owner_students' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+                    Student Management
+                </a>
+                {% endif %}
+
+                {% if is_super_admin_user %}
+                <a href="{% url 'schools:super_admin_dashboard' %}" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition {% if request.path == '/schools/admin/dashboard/' %}bg-purple-50 text-purple-800 font-bold{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                    Registered Schools (Platform)
+                </a>
+                {% endif %}
+
+                {% if user.is_staff or is_super_admin_user %}
+                <a href="/admin/" target="_blank" class="sidebar-sub-item block py-1.5 px-3 rounded-lg text-xs transition text-amber-800 hover:bg-amber-50">
+                    Django Admin Console ↗
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- J. ACCOUNT -->
+        <div class="space-y-1 pt-2 border-t border-slate-100">
+            <div class="px-2 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                Account
+            </div>
+            <a href="{% url 'accounts:profile' %}" 
+               class="sidebar-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if request.path == '/accounts/profile/' %}bg-emerald-50 text-emerald-800 font-bold border-l-4 border-emerald-600 shadow-2xs{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50{% endif %}">
+                <svg class="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span>Account Profile</span>
+            </a>
+            <a href="{% url 'accounts:logout' %}" 
+               class="sidebar-nav-item flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-colors">
+                <svg class="w-4 h-4 shrink-0 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span>Sign Out</span>
+            </a>
+        </div>
+
+    </nav>
+
+    <!-- Sidebar Bottom User Summary -->
+    <div class="p-3 border-t border-slate-100 bg-slate-50/70 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+            <a href="{% url 'accounts:profile' %}" class="flex items-center gap-2.5 min-w-0 flex-1 p-1 rounded-lg hover:bg-slate-100 transition group" title="View Account Profile">
+                <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0">
+                    {{ user.first_name|default:user.email|slice:":1"|upper }}
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-slate-800 truncate group-hover:text-emerald-700">
+                        {{ user.get_full_name|default:user.email }}
+                    </div>
+                    <div class="text-[10px] text-slate-400 truncate">{{ user.email }}</div>
+                </div>
+            </a>
+            <a href="{% url 'accounts:logout' %}" title="Sign Out" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" aria-label="Sign Out">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+            </a>
+        </div>
+    </div>
+
+</aside>

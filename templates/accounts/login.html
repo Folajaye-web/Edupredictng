@@ -41,10 +41,6 @@
     }
     .hero-classroom-bg-wrapper {
         background-color: #07172c;
-        background-image: url('{% static "images/nigerian_classroom_bg.jpg" %}'), url('{% static "images/hero_classroom.jpg" %}');
-        background-size: cover;
-        background-position: center;
-        background-repeat: no-repeat;
     }
 </style>
 {% endblock extra_head %}
@@ -68,20 +64,10 @@
 {% endblock header %}
 
 {% block full_content %}
-<div class="relative hero-classroom-bg-wrapper overflow-hidden min-h-[calc(100vh-5rem)]">
+<div class="relative bg-[#07172c] overflow-hidden min-h-[calc(100vh-5rem)]">
 
-    <!-- Hero Classroom Background with Authentic Lighting & Auto Fallback -->
-    <div class="absolute inset-0 z-0">
-        <img 
-            src="{% static 'images/nigerian_classroom_bg.jpg' %}" 
-            alt="Nigerian classroom teacher mentoring students" 
-            class="w-full h-full object-cover object-center filter brightness-95"
-            loading="eager"
-            onerror="if (this.src.indexOf('hero_classroom.jpg') === -1) { this.src='{% static 'images/hero_classroom.jpg' %}'; }"
-        >
-        <!-- Directional Overlay Scrim to ensure crisp typography and high contrast -->
-        <div class="absolute inset-0 bg-gradient-to-r from-[#07172c]/95 via-[#07172c]/85 to-[#07172c]/70 lg:to-[#07172c]/50"></div>
-    </div>
+    <!-- Clean Dark Gradient Background without Generated Image -->
+    <div class="absolute inset-0 z-0 bg-gradient-to-br from-[#07172c] via-[#0a1f3d] to-[#07172c]"></div>
 
     <!-- Main Hero Split Layout -->
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:py-16">

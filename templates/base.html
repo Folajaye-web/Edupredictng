@@ -21,9 +21,46 @@
     </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="flex flex-col min-h-full text-slate-800 bg-slate-50 antialiased selection:bg-emerald-600 selection:text-white">
+<body class="min-h-full text-slate-800 bg-slate-50 antialiased selection:bg-emerald-600 selection:text-white {% if user.is_authenticated and request.path != '/' and request.path != '/accounts/login/' and request.path != '/schools/register/' %}overflow-hidden h-screen{% else %}flex flex-col{% endif %}">
 
-    <!-- Primary Top Navigation Bar -->
+{% if user.is_authenticated and request.path != '/' and request.path != '/accounts/login/' and request.path != '/schools/register/' %}
+    <!-- ========================================== -->
+    <!-- PROFESSIONAL SAAS DASHBOARD WITH SIDEBAR   -->
+    <!-- ========================================== -->
+    <div class="flex h-screen overflow-hidden bg-slate-100 w-full">
+        
+        <!-- Left Vertical Sidebar Component -->
+        {% include 'includes/dashboard_sidebar.html' %}
+
+        <!-- Right Main Workspace Container -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-y-auto bg-slate-50">
+            
+            <!-- Top Dashboard Header Bar -->
+            {% include 'includes/dashboard_header.html' %}
+
+            <!-- Global Workspace Messages -->
+            {% if messages %}
+                <div class="px-4 sm:px-6 lg:px-8 pt-4">
+                    <div class="space-y-2">
+                        {% for message in messages %}
+                            <div class="flex items-center justify-between p-3.5 rounded-xl border text-xs font-semibold {{ message.tags|default:'bg-slate-100 text-slate-800 border-slate-200' }}" role="alert">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="inline-block w-2 h-2 rounded-full bg-current"></span>
+                                    <span>{{ message }}</span>
+                                </div>
+                                <button type="button" onclick="this.parentElement.remove()" class="text-sm opacity-60 hover:opacity-100 p-1" aria-label="Close">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Workspace Main Content Area -->
+            <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6">
+{% else %}
+    <!-- ========================================== -->
+    <!-- PUBLIC WEBSITE / MARKETING / AUTH SHELL   -->
+    <!-- ========================================== -->
     {% block header %}
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -58,43 +95,10 @@
                             </svg>
                             My Dashboard
                         </a>
-                        {% if request.active_membership.role == 'STUDENT' %}
-                            <a href="{% url 'grading:student_results' %}" class="text-sm font-semibold text-sky-700 hover:text-sky-800 transition-colors">
-                                My Report Card
-                            </a>
-                        {% elif request.active_membership.role == 'TEACHER' %}
-                            <a href="{% url 'schools:teacher_students' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
-                                Students
-                            </a>
-                            <a href="{% url 'grading:submissions' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
-                                Results & Approvals
-                            </a>
-                            <a href="{% url 'grading:analytics' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
-                                Analytics
-                            </a>
-                        {% elif request.active_membership.role == 'SCHOOL_OWNER' %}
-                            <a href="{% url 'schools:owner_students' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
-                                Students
-                            </a>
-                            <a href="{% url 'grading:submissions' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
-                                Results & Approvals
-                            </a>
-                            <a href="{% url 'grading:analytics' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
-                                Analytics
-                            </a>
-                        {% endif %}
-                        {% if user.is_superuser or request.active_membership.role == 'SUPER_ADMIN' %}
-                            <a href="{% url 'schools:super_admin_dashboard' %}" class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg border border-purple-200 transition-colors shadow-2xs">
-                                <svg class="w-3.5 h-3.5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                </svg>
-                                Registered Schools
-                            </a>
-                        {% endif %}
                         <a href="{% url 'accounts:profile' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
                             Account Profile
                         </a>
-                        {% if user.is_staff %}
+                        {% if user.is_staff or is_super_admin_user %}
                             <a href="/admin/" target="_blank" class="text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 rounded-lg border border-amber-200 transition-colors">
                                 Django Admin
                             </a>
@@ -143,40 +147,10 @@
                 <a href="{% url 'schools:dashboard_dispatch' %}" class="block px-3 py-2 rounded-lg text-base font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100">
                     My Dashboard
                 </a>
-                {% if request.active_membership.role == 'STUDENT' %}
-                    <a href="{% url 'grading:student_results' %}" class="block px-3 py-2 rounded-lg text-base font-semibold text-sky-700 hover:bg-sky-50">
-                        My Report Card
-                    </a>
-                {% elif request.active_membership.role == 'TEACHER' %}
-                    <a href="{% url 'schools:teacher_students' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
-                        Students
-                    </a>
-                    <a href="{% url 'grading:submissions' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
-                        Results & Approvals
-                    </a>
-                    <a href="{% url 'grading:analytics' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
-                        Performance Analytics
-                    </a>
-                {% elif request.active_membership.role == 'SCHOOL_OWNER' %}
-                    <a href="{% url 'schools:owner_students' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
-                        Students
-                    </a>
-                    <a href="{% url 'grading:submissions' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
-                        Results & Approvals
-                    </a>
-                    <a href="{% url 'grading:analytics' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
-                        Performance Analytics
-                    </a>
-                {% endif %}
-                {% if user.is_superuser or request.active_membership.role == 'SUPER_ADMIN' %}
-                    <a href="{% url 'schools:super_admin_dashboard' %}" class="block px-3 py-2 rounded-lg text-base font-semibold text-purple-700 hover:bg-purple-50">
-                        Registered Schools (Super Admin)
-                    </a>
-                {% endif %}
                 <a href="{% url 'accounts:profile' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
                     My Profile ({{ user.email }})
                 </a>
-                {% if user.is_staff %}
+                {% if user.is_staff or is_super_admin_user %}
                     <a href="/admin/" class="block px-3 py-2 rounded-lg text-base font-medium text-amber-700 hover:bg-amber-50">
                         Django Admin Site
                     </a>
@@ -200,7 +174,7 @@
     </header>
     {% endblock header %}
 
-    <!-- Global Messages / Alerts Framework -->
+    <!-- Global Messages for Public Shell -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
         {% if messages %}
             <div class="space-y-3">
@@ -219,16 +193,28 @@
         {% endif %}
     </div>
 
-    <!-- Main Content Container with full_content block support -->
+    <!-- Main Container for Public Shell -->
     <main class="flex-1 w-full">
+{% endif %}
+
         {% block full_content %}
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
                 {% block content %}{% endblock %}
             </div>
         {% endblock %}
+
+{% if user.is_authenticated and request.path != '/' and request.path != '/accounts/login/' and request.path != '/schools/register/' %}
+            </main>
+            <!-- Dashboard Compact Footer -->
+            <footer class="py-4 px-6 text-center text-xs text-slate-400 border-t border-slate-200 bg-white/50">
+                &copy; 2026 EduPredict &bull; Smarter Insights. Brighter Futures. All rights reserved.
+            </footer>
+        </div>
+    </div>
+{% else %}
     </main>
 
-    <!-- Global Footer -->
+    <!-- Global Public Footer -->
     {% block footer %}
     <footer class="mt-auto bg-[#0a192f] text-slate-300 border-t border-slate-800 pt-12 pb-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -285,15 +271,81 @@
         </div>
     </footer>
     {% endblock footer %}
+{% endif %}
 
-    <!-- Interactive Navigation Scripts -->
+    <!-- Interactive Navigation Scripts (Accordion & Mobile Drawer) -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const btn = document.getElementById('mobile-menu-btn');
-            const menu = document.getElementById('mobile-menu');
-            if (btn && menu) {
-                btn.addEventListener('click', function () {
-                    menu.classList.toggle('hidden');
+            // 1. Mobile Menu for Public Layout
+            const publicMobileBtn = document.getElementById('mobile-menu-btn');
+            const publicMobileMenu = document.getElementById('mobile-menu');
+            if (publicMobileBtn && publicMobileMenu) {
+                publicMobileBtn.addEventListener('click', function () {
+                    publicMobileMenu.classList.toggle('hidden');
+                });
+            }
+
+            // 2. Expandable Accordions in Dashboard Sidebar
+            const accordionTriggers = document.querySelectorAll('.accordion-trigger');
+            accordionTriggers.forEach(function (trigger) {
+                trigger.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const group = this.closest('.accordion-group');
+                    if (!group) return;
+                    const content = group.querySelector('.accordion-content');
+                    const chevron = group.querySelector('.accordion-chevron');
+                    const isExpanded = this.getAttribute('aria-expanded') === 'true';
+
+                    if (isExpanded) {
+                        content.classList.remove('max-h-96', 'opacity-100', 'mt-1');
+                        content.classList.add('max-h-0', 'opacity-0');
+                        if (chevron) chevron.classList.remove('rotate-180');
+                        this.setAttribute('aria-expanded', 'false');
+                    } else {
+                        content.classList.remove('max-h-0', 'opacity-0');
+                        content.classList.add('max-h-96', 'opacity-100', 'mt-1');
+                        if (chevron) chevron.classList.add('rotate-180');
+                        this.setAttribute('aria-expanded', 'true');
+                    }
+                });
+            });
+
+            // 3. Mobile / Tablet Sliding Drawer for Dashboard Sidebar
+            const toggleBtn = document.getElementById('sidebar-toggle-btn');
+            const closeBtn = document.getElementById('sidebar-close-btn');
+            const sidebar = document.getElementById('dashboard-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+
+            function openSidebar() {
+                if (!sidebar) return;
+                sidebar.classList.remove('-translate-x-full');
+                if (backdrop) {
+                    backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                    backdrop.classList.add('opacity-100', 'pointer-events-auto');
+                }
+            }
+
+            function closeSidebar() {
+                if (!sidebar) return;
+                sidebar.classList.add('-translate-x-full');
+                if (backdrop) {
+                    backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+                    backdrop.classList.add('opacity-0', 'pointer-events-none');
+                }
+            }
+
+            if (toggleBtn) toggleBtn.addEventListener('click', openSidebar);
+            if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+            if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+            // Close mobile drawer on item navigation
+            if (sidebar) {
+                sidebar.querySelectorAll('a').forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        if (window.innerWidth < 1024) {
+                            closeSidebar();
+                        }
+                    });
                 });
             }
         });
