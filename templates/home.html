@@ -10,7 +10,7 @@
     <!-- Background Classroom Image Container with High-Legibility Scrim -->
     <div class="absolute inset-0 z-0">
         <img 
-            src="{% static 'images/hero_classroom.jpg' %}" 
+            src="{% static 'images/nigerian_classroom_bg.jpg' %}" 
             alt="Nigerian teacher engaging with smiling students in a vibrant classroom" 
             class="w-full h-full object-cover object-center filter brightness-95"
             loading="eager"
@@ -136,9 +136,8 @@
                     {% if user.is_authenticated %}
                         <!-- Authenticated User Quick Access Card -->
                         <div class="space-y-6">
-                            <div class="flex items-center gap-2 pb-4 border-b border-slate-100">
-                                <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict NG Logo" class="h-9 w-auto">
-                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-600 text-white tracking-widest uppercase shadow-2xs">NG</span>
+                            <div class="flex items-center pb-4 border-b border-slate-100">
+                                <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-9 w-auto">
                             </div>
                             <div>
                                 <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
@@ -165,9 +164,8 @@
                     {% else %}
                         <!-- Sign In Card (Directly Guided by the Reference Mockup) -->
                         <div>
-                            <div class="flex items-center justify-center gap-2 mb-5">
-                                <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict NG" class="h-10 w-auto">
-                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-600 text-white tracking-widest uppercase shadow-2xs">NG</span>
+                            <div class="flex items-center justify-center mb-5">
+                                <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-10 w-auto">
                             </div>
                             
                             <div class="text-center mb-6">
