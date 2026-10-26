@@ -49,8 +49,9 @@
 <!-- Mockup-Matched Top Header -->
 <header class="w-full bg-white border-b border-slate-200/80 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        <a href="{% url 'core:home' %}" class="flex items-center gap-3">
-            <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-11 sm:h-12 w-auto object-contain">
+        <a href="{% url 'core:home' %}" class="flex items-center gap-2">
+            <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict NG Logo" class="h-11 sm:h-12 w-auto object-contain">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-black bg-emerald-600 text-white tracking-widest uppercase shadow-xs">NG</span>
         </a>
         <div class="hidden sm:flex items-center text-xs md:text-sm font-medium text-slate-700 tracking-wide">
             <span>Data-Driven Education</span>
@@ -148,7 +149,10 @@
                     
                     <!-- Card Top Brand Logo -->
                     <div class="text-center mb-5">
-                        <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict Logo" class="h-10 w-auto mx-auto mb-3">
+                        <div class="inline-flex items-center gap-1.5 justify-center mb-3">
+                            <img src="{% static 'images/edupredict_logo.png' %}" alt="EduPredict NG Logo" class="h-10 w-auto">
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-600 text-white tracking-widest uppercase shadow-2xs">NG</span>
+                        </div>
                         <h2 class="text-2xl font-extrabold text-[#0f172a] tracking-tight">Welcome Back</h2>
                         <p class="text-xs text-slate-500 mt-1">Sign in to your account to continue</p>
                     </div>

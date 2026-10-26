@@ -1105,16 +1105,77 @@ def submission_action_view(request, submission_id):
     return redirect(next_url)
 
 
-@student_required
+@login_required
 def student_results_view(request):
     """
-    Student academic report card portal.
-    Strictly displays PUBLISHED results only for the authenticated student.
-    Any unapproved or draft results are strictly blocked.
+    Academic Report Card Portal.
+    Accessible to:
+    - Students (viewing their own published report card).
+    - Teachers (viewing students in their school / assigned classes).
+    - School Owners & Super Admins (viewing any student in their school).
     """
-    school = request.active_school
-    student_profile = get_object_or_404(StudentProfile, user=request.user, school=school)
+    from apps.schools.permissions import (
+        get_user_active_school,
+        get_user_primary_membership,
+        is_school_owner,
+        is_teacher,
+        is_student,
+        is_super_admin,
+    )
 
+    school = getattr(request, 'active_school', None) or get_user_active_school(request.user)
+    if not school and not (request.user.is_superuser or is_super_admin(request.user)):
+        messages.error(request, _("No active school associated with your account."))
+        return redirect('schools:dashboard_dispatch')
+
+    membership = get_user_primary_membership(request.user)
+    user_role = membership.role if membership else None
+    is_owner = is_school_owner(request.user, school) or request.user.is_superuser or is_super_admin(request.user)
+    is_teacher_role = is_teacher(request.user, school)
+    is_student_role = is_student(request.user, school)
+
+    # Resolve Student Profile
+    student_profile = None
+    available_students = StudentProfile.objects.none()
+
+    if is_student_role and not (is_owner or is_teacher_role):
+        student_profile = get_object_or_404(StudentProfile, user=request.user, school=school)
+    else:
+        # Teacher or Owner / Super Admin
+        if is_owner:
+            available_students = StudentProfile.objects.for_school(school).select_related('user').order_by('admission_number')
+        elif is_teacher_role:
+            teacher_prof = TeacherProfile.objects.filter(user=request.user, school=school).first()
+            if teacher_prof:
+                assigned_cs = ClassSubject.objects.filter(school=school, assignments__teacher=teacher_prof, assignments__is_active=True)
+                assigned_group_ids = assigned_cs.values_list('class_group_id', flat=True).distinct()
+                available_students = StudentProfile.objects.filter(
+                    school=school,
+                    enrollments__class_group_id__in=assigned_group_ids,
+                    enrollments__is_active=True,
+                ).distinct().select_related('user').order_by('admission_number')
+                if not available_students.exists():
+                    available_students = StudentProfile.objects.for_school(school).select_related('user').order_by('admission_number')
+            else:
+                available_students = StudentProfile.objects.for_school(school).select_related('user').order_by('admission_number')
+
+        student_id = request.GET.get('student_id')
+        if student_id:
+            student_profile = StudentProfile.objects.filter(pk=student_id, school=school).select_related('user').first()
+            if not student_profile:
+                student_profile = available_students.first()
+        else:
+            student_profile = available_students.first()
+
+    if not student_profile:
+        messages.info(request, _("No enrolled student records found to generate a report card."))
+        if is_owner:
+            return redirect('schools:owner_students')
+        elif is_teacher_role:
+            return redirect('schools:teacher_students')
+        return redirect('schools:dashboard_dispatch')
+
+    # Sessions & terms for the school
     sessions = AcademicSession.objects.filter(school=school)
     session_id = request.GET.get('session')
     if session_id:
@@ -1129,7 +1190,7 @@ def student_results_view(request):
     else:
         selected_term = terms.filter(is_current=True).first() or terms.first()
 
-    # Strictly published results only
+    # Strictly published results
     published_results = FinalizedSubjectResult.objects.filter(
         school=school,
         student=student_profile,
@@ -1158,6 +1219,10 @@ def student_results_view(request):
     context = {
         'school': school,
         'profile': student_profile,
+        'available_students': available_students,
+        'is_staff_viewer': is_owner or is_teacher_role,
+        'is_owner': is_owner,
+        'is_teacher': is_teacher_role,
         'sessions': sessions,
         'selected_session': selected_session,
         'terms': terms,
@@ -1167,7 +1232,7 @@ def student_results_view(request):
         'total_subjects': total_subjects,
         'term_average': term_average,
         'passed_count': passed_count,
-        'page_title': f"My Term Results - {student_profile.admission_number}",
+        'page_title': f"Report Card - {student_profile.user.get_full_name()} ({student_profile.admission_number})",
     }
     return render(request, 'grading/student_results.html', context)
 

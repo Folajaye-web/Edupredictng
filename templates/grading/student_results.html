@@ -9,16 +9,26 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
             <div class="flex items-center gap-2 mb-1">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-                    Official Student Portal
-                </span>
+                {% if is_owner %}
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        School Owner &bull; Student Report Card Review
+                    </span>
+                {% elif is_teacher %}
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        Teacher &bull; Student Report Card Review
+                    </span>
+                {% else %}
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                        Official Student Portal
+                    </span>
+                {% endif %}
                 <span class="text-xs text-slate-400">&bull;</span>
                 <span class="text-xs font-mono font-bold text-slate-600">
                     {{ profile.admission_number }}
                 </span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                My Academic Term Results
+                Academic Terminal Report Card
             </h1>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
                 Official institutionally verified grade report &bull; {{ school.name }}
@@ -26,52 +36,83 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <a href="{% url 'schools:student_dashboard' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
-                &larr; Back to Dashboard
-            </a>
-            <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+            {% if is_owner %}
+                <a href="{% url 'schools:owner_students' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                    &larr; Back to Students
+                </a>
+            {% elif is_teacher %}
+                <a href="{% url 'schools:teacher_students' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                    &larr; Back to Students
+                </a>
+            {% else %}
+                <a href="{% url 'schools:student_dashboard' %}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 shadow-sm transition">
+                    &larr; Back to Dashboard
+                </a>
+            {% endif %}
+            <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
-                Print Report
+                Print Report Card
             </button>
         </div>
     </div>
 
-    <!-- Student Identity & Term Filter Bar -->
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <!-- Student Identity & Filter Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-sm">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-700 text-white flex items-center justify-center font-black text-lg shadow-sm">
                 {{ profile.user.first_name|slice:":1"|upper }}
             </div>
             <div>
                 <h2 class="text-base font-bold text-slate-900">{{ profile.user.get_full_name }}</h2>
-                <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
                     <span>Admission No: <strong class="font-mono text-slate-800">{{ profile.admission_number }}</strong></span>
                     <span>&bull;</span>
                     <span>School: {{ school.name }}</span>
+                    {% if profile.gender %}
+                        <span>&bull;</span>
+                        <span>Gender: {{ profile.gender }}</span>
+                    {% endif %}
                 </div>
             </div>
         </div>
 
-        <form method="get" class="flex flex-wrap items-center gap-2 text-xs border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
-            <span class="font-bold text-slate-700">Select Term:</span>
+        <form method="get" class="flex flex-wrap items-center gap-2.5 text-xs border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100">
+            {% if is_staff_viewer and available_students %}
+                <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-slate-700">Student:</span>
+                    <select name="student_id" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-800 font-semibold focus:ring-emerald-500 bg-emerald-50/40">
+                        {% for s in available_students %}
+                            <option value="{{ s.id }}" {% if profile.id == s.id %}selected{% endif %}>
+                                {{ s.user.get_full_name }} ({{ s.admission_number }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
 
-            <select name="session" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:ring-indigo-500">
-                {% for s in sessions %}
-                    <option value="{{ s.id }}" {% if selected_session.id == s.id %}selected{% endif %}>
-                        Session: {{ s.name }}
-                    </option>
-                {% endfor %}
-            </select>
+            <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-700">Session:</span>
+                <select name="session" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:ring-emerald-500">
+                    {% for s in sessions %}
+                        <option value="{{ s.id }}" {% if selected_session.id == s.id %}selected{% endif %}>
+                            {{ s.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
 
-            <select name="term" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:ring-indigo-500">
-                {% for t in terms %}
-                    <option value="{{ t.id }}" {% if selected_term.id == t.id %}selected{% endif %}>
-                        Term: {{ t.name }}
-                    </option>
-                {% endfor %}
-            </select>
+            <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-700">Term:</span>
+                <select name="term" onchange="this.form.submit()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:ring-emerald-500">
+                    {% for t in terms %}
+                        <option value="{{ t.id }}" {% if selected_term.id == t.id %}selected{% endif %}>
+                            {{ t.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
         </form>
     </div>
 
