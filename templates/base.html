@@ -83,6 +83,14 @@
                                 Analytics
                             </a>
                         {% endif %}
+                        {% if user.is_superuser or request.active_membership.role == 'SUPER_ADMIN' %}
+                            <a href="{% url 'schools:super_admin_dashboard' %}" class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg border border-purple-200 transition-colors shadow-2xs">
+                                <svg class="w-3.5 h-3.5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                </svg>
+                                Registered Schools
+                            </a>
+                        {% endif %}
                         <a href="{% url 'accounts:profile' %}" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors">
                             Account Profile
                         </a>
@@ -158,6 +166,11 @@
                     </a>
                     <a href="{% url 'grading:analytics' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
                         Performance Analytics
+                    </a>
+                {% endif %}
+                {% if user.is_superuser or request.active_membership.role == 'SUPER_ADMIN' %}
+                    <a href="{% url 'schools:super_admin_dashboard' %}" class="block px-3 py-2 rounded-lg text-base font-semibold text-purple-700 hover:bg-purple-50">
+                        Registered Schools (Super Admin)
                     </a>
                 {% endif %}
                 <a href="{% url 'accounts:profile' %}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-700 hover:bg-slate-100">
