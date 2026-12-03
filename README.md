@@ -4,6 +4,8 @@ EduPredict is a production-oriented, multi-tenant **School Performance Managemen
 
 It combines strict school-level tenant isolation, configurable grading and attendance weighting, an auditable result submission/approval workflow, and an **Empirical Academic Early-Warning Indicator** (`apps.predictions`) that surfaces at-risk learners early for teacher-led intervention.
 
+The project is still in process and yet to be accessed by end users
+
 ---
 
 ## Core Architecture & Installed Applications
