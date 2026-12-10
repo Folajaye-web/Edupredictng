@@ -2,7 +2,7 @@
 
 EduPredict is a production-oriented, multi-tenant **School Performance Management & Academic Early-Warning Platform** built with **Django 5.2**, **PostgreSQL / SQLite**, **Tailwind CSS v4**, **WhiteNoise**, and **Gunicorn**, tailored for primary and secondary schools in Nigeria.
 
-It combines strict school-level tenant isolation, configurable grading and attendance weighting, an auditable result submission/approval workflow, and an **Empirical Academic Early-Warning Indicator** (`apps.predictions`) that surfaces at-risk learners early for teacher-led intervention.
+It combines strict school-level tenant isolation, configurable grading and attendance weighting, an auditable result submission/approval workflow, and descriptive performance analytics. An **Academic Early-Warning Indicator** (`apps.predictions`) is planned — see [Roadmap](#roadmap).
 
 The project is still in process and yet to be accessed by end users
 
@@ -10,7 +10,7 @@ The project is still in process and yet to be accessed by end users
 
 ## Core Architecture & Installed Applications
 
-The platform is organized into six modular Django applications under `apps/` and shared environment settings under `edupredict/settings/`:
+The platform is organized into five Django applications under `apps/` and shared environment settings under `edupredict/settings/`:
 
 | App | Responsibility | Key Models & Services |
 | :--- | :--- | :--- |
@@ -18,8 +18,7 @@ The platform is organized into six modular Django applications under `apps/` and
 | **`apps.schools`** | Multi-tenant school boundary, RBAC, and role-dispatched dashboards | `School`, `SchoolMembership`, `Role` (`SUPER_ADMIN`, `SCHOOL_OWNER`, `TEACHER`, `STUDENT`), `SchoolIsolatedModel`, `SchoolIsolatedManager`, `TeacherProfile`, `StudentProfile` |
 | **`apps.academics`** | Institutional academic calendar, class hierarchy, and allocations | `AcademicSession`, `Term`, `ClassLevel`, `ClassGroup`, `Subject`, `ClassSubject`, `StudentEnrollment`, `TeacherAssignment` |
 | **`apps.grading`** | Versioned grading schemes, assessments, attendance, analytics, and result publishing | `GradingScheme`, `AssessmentComponent`, `GradeBand`, `Assessment`, `StudentScore`, `AttendanceRecord`, `SubjectResultSubmission`, `FinalizedSubjectResult`, `ResultAuditLog` |
-| **`apps.predictions`** | Empirical Academic Early-Warning Indicator and intervention tracking | `AcademicFeatureExtractor`, `EmpiricalPredictionEngine`, `StudentPredictionSnapshot`, `InterventionRecord` |
-| **`apps.core`** | Public landing page, dynamic CSRF origin handling, and custom error handlers | `home_view`, `DynamicCsrfOriginMiddleware`, custom `403`/`404`/`500` views |
+| **`apps.core`** | Public landing page and custom error handlers | `home_view`, custom `403`/`404`/`500`/CSRF-failure views |
 
 ---
 
@@ -40,7 +39,12 @@ The platform is organized into six modular Django applications under `apps/` and
 - **Auditable Result Workflow:** `DRAFT` → `SUBMITTED` → `APPROVED` / `REJECTED` → `PUBLISHED`, with every state transition recorded in `ResultAuditLog`.
 - **Analytics Engine (`apps/grading/analytics.py`):** School-wide, class-level, subject-level, and individual student performance analytics.
 
-### 3. Empirical Academic Early-Warning Indicator (`apps.predictions`)
+## Roadmap
+
+### Planned: Academic Early-Warning Indicator (`apps.predictions`) — not yet implemented
+
+The design below is the target specification; none of this code exists in the repository yet.
+
 - **Official Engine Designation:** *Empirical Academic Early-Warning Indicator* (`v1.0.0-empirical`, feature contract `v1` in `apps/predictions/constants.py`).
 - **Leakage-Free Feature Extraction (`AcademicFeatureExtractor`):** Extracts anonymized, tenant-scoped academic features (current CA averages, prior term overall average, score velocity delta, Mathematics & English gateway performance, attendance percentage) without accessing current-term final exams or PII.
 - **Composite Score Projection (`EmpiricalPredictionEngine`):**
@@ -64,23 +68,19 @@ The platform is organized into six modular Django applications under `apps/` and
 │   ├── schools/           # School, SchoolMembership, RBAC permissions, role dashboards
 │   ├── academics/         # Sessions, terms, class levels/groups, subjects, enrollments
 │   ├── grading/           # GradingScheme, assessments, attendance, submissions, analytics
-│   ├── predictions/       # EmpiricalPredictionEngine, feature extractor, interventions
-│   └── core/              # Landing page, CSRF middleware, error views
+│   └── core/              # Landing page, error views
 ├── edupredict/
 │   ├── settings/
 │   │   ├── base.py        # Shared config, DATABASE_URL parser, WhiteNoise static settings
 │   │   ├── development.py # Local SQLite isolation & DEBUG=True
 │   │   ├── staging.py     # Pre-production reverse-proxy & security verification settings
-│   │   ├── production.py  # Hardened Render config (ALLOWED_HOSTS, SECRET_KEY, HSTS, logging)
-│   │   └── test_postgres.py # Local PostgreSQL staging test profile
+│   │   └── production.py  # Hardened Render config (ALLOWED_HOSTS, SECRET_KEY, HSTS, logging)
 │   ├── urls.py            # Main URL router
 │   └── wsgi.py            # WSGI entry point for Gunicorn
 ├── scripts/
-│   ├── start_dev.sh       # Compiles Tailwind CSS, collects staticfiles, migrates SQLite, runs dev server
-│   ├── start_prod.sh      # Cloud Run / container Gunicorn startup with .pydeps support
-│   └── ensure_python.sh   # Ensures Python runtime dependencies are available
+│   └── start_dev.sh       # Compiles Tailwind CSS, migrates SQLite, runs dev server
 ├── static/                # Source CSS (input.css/output.css) and compressed images
-├── templates/             # Django HTML templates (home, accounts, dashboards, grading, predictions)
+├── templates/             # Django HTML templates (home, accounts, dashboards, grading)
 ├── fixtures/              # Sample fixture data
 ├── manage.py              # Django management CLI
 ├── requirements.txt       # Python dependencies (Django, psycopg2-binary, whitenoise, python-dotenv, gunicorn)
@@ -95,7 +95,7 @@ The platform is organized into six modular Django applications under `apps/` and
 - **Backend:** Python 3.11, Django 5.2, Gunicorn (`>=21.2.0`), WhiteNoise (`>=6.12.0`)
 - **Database:** SQLite (local development & in-memory `:memory:` test runner) / PostgreSQL 15+ (`psycopg2-binary`) in staging & production
 - **Frontend & Styling:** Django Templates, Tailwind CSS v4 (`@tailwindcss/cli`), Vanilla JS
-- **Environment & Security:** `python-dotenv`, `SECURE_PROXY_SSL_HEADER`, HSTS (`production.py`), strict `SECRET_KEY` and `ALLOWED_HOSTS` validation, `DynamicCsrfOriginMiddleware`
+- **Environment & Security:** `python-dotenv`, `SECURE_PROXY_SSL_HEADER`, HSTS (`production.py`), strict `SECRET_KEY` and `ALLOWED_HOSTS` validation
 
 ---
 
@@ -121,7 +121,8 @@ Key environment variables (defined in `.env.example`):
 - `DJANGO_SETTINGS_MODULE` — `edupredict.settings.development` (local) | `edupredict.settings.staging` | `edupredict.settings.production`
 - `SECRET_KEY` — Required non-insecure unique key in production
 - `DEBUG` — `True` for local development, enforced `False` in `production.py`
-- `ALLOWED_HOSTS` — Comma-separated host allowlist (wildcard `*` rejected in `production.py`)
+- `ALLOWED_HOSTS` — Comma-separated extra hosts (wildcard `*` is never added by default and is stripped in `production.py`)
+- `IFRAME_PREVIEW` — Development only. Set `True` when running inside the AI Studio / Cloud Run preview iframe over HTTPS (enables `SameSite=None` cookies and framing). Leave unset for plain `http://localhost`.
 - `DATABASE_URL` — `sqlite:///db.sqlite3` locally, or `postgresql://user:pass@host:port/dbname` in staging/production
 
 ### 4. Compile CSS, Apply Migrations & Create a Super Admin
@@ -144,10 +145,10 @@ Visit `http://localhost:3000/`.
 
 ## Testing & Verification
 
-EduPredict includes a **169-test** automated regression suite covering models, multi-tenant isolation, RBAC permissions, grading calculations, attendance weighting, result approval workflows, analytics integrity, prediction snapshots, and migration safety.
+EduPredict includes an automated regression suite (~147 tests) covering models, multi-tenant isolation, RBAC permissions, grading calculations, attendance weighting, result approval workflows, and analytics integrity.
 
 ```bash
-# Run the full 169-test suite (uses in-memory SQLite during tests)
+# Run the full test suite (uses in-memory SQLite during tests)
 python3 manage.py test
 
 # Run Django system checks
@@ -166,14 +167,8 @@ python3 manage.py makemigrations --check --dry-run
   web: gunicorn edupredict.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --access-logfile - --error-logfile -
   ```
 - **Required Production Settings (`DJANGO_SETTINGS_MODULE=edupredict.settings.production`):**
-  - Provide a unique cryptographic `SECRET_KEY` (keys containing `insecure` or default placeholders raise `ImproperlyConfigured`).
+  - `edupredict/wsgi.py` defaults to `edupredict.settings.production`; set `DJANGO_SETTINGS_MODULE` explicitly on your host anyway.
+  - Provide a unique cryptographic `SECRET_KEY` (keys containing `insecure` or default placeholders raise `ImproperlyConfigured`). Generate one with `python3 -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`.
   - Configure `DATABASE_URL` pointing to managed PostgreSQL.
   - Set `ALLOWED_HOSTS` (default includes `edupredictng.onrender.com`; wildcard `*` is stripped).
   - Run `python3 manage.py collectstatic --noinput` and `python3 manage.py migrate --noinput` during release build.
-
-### 1. Clone the repository & create a virtual environment
-```bash
-git clone https://github.com/<your-username>/Edupredict.git
-cd Edupredict
-python -m venv .venv
-source .venv/bin/activate   # On Windows: .venv\Scripts\activate

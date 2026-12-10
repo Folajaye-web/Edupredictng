@@ -5,6 +5,7 @@ Views for Grading Schemes, Assessments, Student Scores, and Term Calculations
 from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
@@ -196,8 +197,17 @@ def assessments_list_view(request):
         else:
             assessments = assessments.none()
 
+    teacher_cs_ids = None
+    if request.active_membership.role == Role.TEACHER:
+        teacher_profile = TeacherProfile.objects.filter(user=request.user, school=school).first()
+        teacher_cs_ids = list(
+            teacher_profile.assignments.filter(is_active=True).values_list('class_subject_id', flat=True)
+        ) if teacher_profile else []
+
     if request.method == 'POST':
         form = AssessmentForm(request.POST, school=school)
+        if teacher_cs_ids is not None:
+            form.fields['class_subject'].queryset = form.fields['class_subject'].queryset.filter(id__in=teacher_cs_ids)
         if form.is_valid():
             assessment = form.save()
             messages.success(request, _(f"Assessment '{assessment.title}' created successfully."))
@@ -206,6 +216,8 @@ def assessments_list_view(request):
             messages.error(request, _('Could not create assessment. Please check form errors.'))
     else:
         form = AssessmentForm(school=school)
+        if teacher_cs_ids is not None:
+            form.fields['class_subject'].queryset = form.fields['class_subject'].queryset.filter(id__in=teacher_cs_ids)
 
     context = {
         'school': school,
@@ -223,6 +235,17 @@ def assessment_scores_view(request, pk):
     """
     school = request.active_school
     assessment = get_object_or_404(Assessment, pk=pk, school=school)
+
+    # Teachers may only view / enter marks for class subjects they are assigned to
+    if request.active_membership.role == Role.TEACHER:
+        teacher_prof = TeacherProfile.objects.filter(user=request.user, school=school).first()
+        if not teacher_prof or not TeacherAssignment.objects.filter(
+            school=school,
+            teacher=teacher_prof,
+            class_subject=assessment.class_subject,
+            is_active=True,
+        ).exists():
+            raise PermissionDenied("You are not assigned to this class subject.")
 
     class_group = assessment.class_subject.class_group
 
@@ -242,6 +265,7 @@ def assessment_scores_view(request, pk):
     if request.method == 'POST' and not assessment.is_finalized:
         updated_count = 0
         error_count = 0
+        lock_message = None
 
         with transaction.atomic():
             for enrollment in enrollments:
@@ -260,22 +284,35 @@ def assessment_scores_view(request, pk):
                 if absent_input:
                     score_obj.is_absent = True
                     score_obj.raw_mark = None
-                    score_obj.save()
-                    updated_count += 1
                 elif raw_input:
                     try:
                         raw_decimal = Decimal(raw_input)
-                        if raw_decimal < Decimal('0') or raw_decimal > assessment.max_raw_marks:
-                            error_count += 1
-                            continue
-                        score_obj.raw_mark = raw_decimal
-                        score_obj.is_absent = False
-                        score_obj.save()
-                        updated_count += 1
-                    except Exception:
+                    except (ArithmeticError, ValueError):
                         error_count += 1
+                        continue
+                    if not raw_decimal.is_finite() or raw_decimal < Decimal('0') or raw_decimal > assessment.max_raw_marks:
+                        error_count += 1
+                        continue
+                    score_obj.raw_mark = raw_decimal
+                    score_obj.is_absent = False
+                else:
+                    continue
 
-        if error_count > 0:
+                # Run model validation so the submission lock in StudentScore.clean()
+                # (no edits once results are submitted/approved/published) is enforced.
+                try:
+                    score_obj.full_clean(exclude=['school', 'assessment', 'student'])
+                except ValidationError as e:
+                    error_count += 1
+                    if lock_message is None and e.messages:
+                        lock_message = e.messages[0]
+                    continue
+                score_obj.save()
+                updated_count += 1
+
+        if lock_message:
+            messages.error(request, lock_message)
+        elif error_count > 0:
             messages.warning(request, _(f"Saved {updated_count} scores, but {error_count} entries were invalid and skipped."))
         else:
             messages.success(request, _(f"All {updated_count} scores saved successfully."))
@@ -1073,7 +1110,9 @@ def submission_action_view(request, submission_id):
         school=school
     )
     action = request.POST.get('action')
-    next_url = request.POST.get('next') or reverse('grading:submissions')
+    next_url = request.POST.get('next') or ''
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        next_url = reverse('grading:submissions')
 
     try:
         if action == 'approve':
@@ -1154,14 +1193,11 @@ def student_results_view(request):
                     enrollments__class_group_id__in=assigned_group_ids,
                     enrollments__is_active=True,
                 ).distinct().select_related('user').order_by('admission_number')
-                if not available_students.exists():
-                    available_students = StudentProfile.objects.for_school(school).select_related('user').order_by('admission_number')
-            else:
-                available_students = StudentProfile.objects.for_school(school).select_related('user').order_by('admission_number')
 
         student_id = request.GET.get('student_id')
         if student_id:
-            student_profile = StudentProfile.objects.filter(pk=student_id, school=school).select_related('user').first()
+            # Only students the viewer is allowed to see (owners: whole school; teachers: assigned classes)
+            student_profile = available_students.filter(pk=student_id).first() if str(student_id).isdigit() else None
             if not student_profile:
                 student_profile = available_students.first()
         else:
@@ -1449,5 +1485,3 @@ def student_analytics_detail_view(request, student_id):
         'page_title': f"Academic History - {student.user.get_full_name()} ({student.admission_number})",
     }
     return render(request, 'grading/student_analytics_detail.html', context)
-
-

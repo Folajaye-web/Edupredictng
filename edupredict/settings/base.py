@@ -18,6 +18,7 @@ load_dotenv(BASE_DIR / '.env')
 # Security Settings
 SECRET_KEY = os.environ.get('SECRET_KEY')
 if not SECRET_KEY or SECRET_KEY == 'MY_SECRET_KEY':
+    # Development-only fallback; production.py refuses to start with this key.
     SECRET_KEY = 'django-insecure-edupredict-change-me-in-production-environments-key'
 
 DEBUG = os.environ.get('DEBUG', 'True').lower() in ('true', '1', 'yes')
@@ -27,8 +28,8 @@ env_allowed_hosts = [
     for host in os.environ.get('ALLOWED_HOSTS', '').split(',')
     if host.strip()
 ]
+# Wildcard '*' is intentionally not included; add extra hosts via the ALLOWED_HOSTS env var.
 ALLOWED_HOSTS = list(dict.fromkeys([
-    '*',
     'localhost',
     '127.0.0.1',
     '0.0.0.0',
@@ -56,8 +57,6 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.europe-west1.run.app',
     'https://*.us-central1.run.app',
     'https://*.aistudio.google',
-    'https://*.google.com',
-    'https://*.googleusercontent.com',
     'https://*.onrender.com',
     'http://localhost:3000',
     'http://127.0.0.1:3000',
@@ -101,7 +100,6 @@ MIDDLEWARE = [
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
-    'apps.core.middleware.DynamicCsrfOriginMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -280,5 +278,6 @@ MESSAGE_TAGS = {
     messages.ERROR: 'bg-rose-50 text-rose-800 border-rose-300',
 }
 
-# Allow iFrame embedding in the AI Studio preview environment
-X_FRAME_OPTIONS = 'ALLOWALL'
+# Block framing by other sites (clickjacking protection).
+# development.py relaxes this for the AI Studio preview iframe.
+X_FRAME_OPTIONS = 'SAMEORIGIN'

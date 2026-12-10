@@ -6,3 +6,18 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Django local data & build output
+db.sqlite3
+db.sqlite3*
+staticfiles/
+bin/
+
+# AI Studio workspace artifacts
+.aistudio/
